@@ -4,7 +4,7 @@ import '@/assets/styles/global.scss'
 export default function NotFound() {
   return (
     <div className='p-3 flex items-center flex-col'>
-      <div className="hit-the-floor text-slate-50 dark:text-slate-950">
+      <div className="hit-the-floor text-slate-800 dark:text-slate-100">
         404
       </div>
 
@@ -16,11 +16,8 @@ export default function NotFound() {
             font-size: 12em;
             font-weight: bold;
             font-family: Helvetica;
-            text-shadow: 0 1px 0 #ccc, 0 2px 0 #c9c9c9, 0 3px 0 #bbb,
-              0 4px 0 #b9b9b9, 0 5px 0 #aaa, 0 6px 1px rgba(0, 0, 0, 0.1),
-              0 0 5px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.3),
-              0 3px 5px rgba(0, 0, 0, 0.2), 0 5px 10px rgba(0, 0, 0, 0.25),
-              0 10px 10px rgba(0, 0, 0, 0.2), 0 20px 20px rgba(0, 0, 0, 0.15);
+            /* 原来的多层灰色阴影是为浅底深字调的，暗色下会糊成一片，改成与底色无关的柔和投影 */
+            text-shadow: 0 1px 0 rgba(0, 0, 0, 0.12), 0 6px 18px rgba(0, 0, 0, 0.18);
           }
         `}
       </style>

@@ -10,9 +10,10 @@
 
   // Heading
   .anchor {
-    @apply text-zinc-900 no-underline;
+    // 暗色下必须显式给亮色，否则锚点包裹的标题会继承 prose 之外的深色，直接消失在背景里
+    @apply text-zinc-900 dark:text-zinc-100 no-underline;
     &:hover::after {
-      @apply text-gray-500/50 font-normal;
+      @apply text-gray-500/50 dark:text-gray-400/60 font-normal;
       content: ' #';
     }
   }
@@ -24,7 +25,7 @@
 
   // Blockquote
   blockquote {
-    @apply relative rounded-md my-12 px-8 text-slate-500  italic;
+    @apply relative rounded-md my-12 px-8 text-slate-500 dark:text-slate-400 italic;
     &::before {
       @apply absolute -top-6 left-0 w-10 h-10 bg-contain bg-bottom bg-no-repeat;
       content: '';
@@ -38,9 +39,10 @@
   }
 
   .code-highlight {
-    @apply leading-normal;
-    
-    // background:rgb(27, 27, 29)
+    // 代码块统一底色/描边：暗色页面底色 #1b1b1d 和代码的 #1e1e1e 几乎同色，
+    // 没有描边会看不出边界；无语言标记的代码块也靠这里拿到底色
+    // 无语言标记的代码块没有 prism 的配色，文字色要显式给，否则浅色主题下深字压深底
+    @apply leading-normal rounded-lg border border-black/5 dark:border-white/10 bg-[#1e1e1e] text-[#d4d4d4] px-4 py-3;
   }
   .highlight-words{
     @apply dark:text-white;
@@ -59,7 +61,7 @@
       @apply pl-0;
     }
     &::before {
-      @apply absolute hidden sm:block bg-white rounded-full -left-[26.5px] -top-[25px] w-[50px] h-[50px];
+      @apply absolute hidden sm:block bg-white dark:bg-neutral-800 rounded-full -left-[26.5px] -top-[25px] w-[50px] h-[50px];
     }
     &.tip {
       @apply bg-blue-300/30 border-blue-600;
@@ -99,7 +101,7 @@
     @apply w-full my-8 text-left border-collapse;
     thead,
     tbody tr:not(:last-child) {
-      @apply border-b border-slate-200/50;
+      @apply border-b border-slate-200/50 dark:border-slate-700/60;
     }
     th {
       @apply p-2.5 whitespace-nowrap;

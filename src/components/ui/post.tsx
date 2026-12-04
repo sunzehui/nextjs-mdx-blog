@@ -16,7 +16,7 @@ export const Post = ({ title, desc, tags = [], date, id }: PostProps) => {
           {title}
         </h2>
       </Link>
-      <div className="w-full max-h-[90px] justify-start line-clamp-3 gap-2.5 text-zinc-800 dark:text-base-content text-md font-normal leading-[30px]">
+      <div className="w-full max-h-[90px] justify-start line-clamp-3 gap-2.5 text-zinc-800 dark:text-zinc-300 text-md font-normal leading-[30px]">
         {desc}
       </div>
       <div className="flex flex-wrap items-center">

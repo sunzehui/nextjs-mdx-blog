@@ -19,7 +19,7 @@ interface RecordProps {
 const Record: FC<RecordProps> = ({ post }) => {
   return (
     <div className="gap-2 flex">
-      <div className="w-24 text-zinc-400 dark:text-zinc-600 text-base font-normal leading-relaxed flex-shrink-0">
+      <div className="w-24 text-zinc-500 dark:text-zinc-400 text-base font-normal leading-relaxed flex-shrink-0">
         {dateFormat(post.date)}
       </div>
       <Link href={`/post/${post.id}`}
@@ -38,7 +38,7 @@ const Title: FC<TitleProps> = ({ year, num }) => {
   return (
     <div className="Title  justify-start items-end inline-flex  ">
       <span className="text-black dark:text-white text-3xl font-bold leading-none">{year}</span>
-      <div className="ml-2 text-neutral-500 text-base font-normal leading-none">[{num}]</div>
+      <div className="ml-2 text-neutral-500 dark:text-neutral-400 text-base font-normal leading-none">[{num}]</div>
     </div>
   )
 }

@@ -50,9 +50,19 @@
 
 html.light {
   @include lightVars;
+  // daisyUI 的暗色变量只挂在 prefers-color-scheme 上，
+  // 而主题切换走的是 class，两者可能不同步；这里让 class 主动接管基础色
+  --b1: 0 0% 100%;
+  --b2: 0 0% 95%;
+  --b3: 180 2% 90%;
+  --bc: 215 28% 17%;
 }
 html.dark {
   @include darkVars;
+  --b1: 212 18% 14%;
+  --b2: 213 18% 12%;
+  --b3: 213 18% 10%;
+  --bc: 220 13% 69%;
 }
 
 @media (prefers-color-scheme: dark) {

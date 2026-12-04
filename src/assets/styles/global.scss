@@ -123,9 +123,26 @@ html,body{
   margin: 0;
   padding: 0;
 }
-body {
+// 底色和文字色统一挂在 html 上：body 高度不足时不会露出另一套主题的底色
+html {
   background-color: #fff;
-  .dark & {
-    background: rgb(27, 27, 29);
-  }
+  color: #27272a;
+}
+html.dark {
+  background-color: rgb(27, 27, 29);
+  // daisyUI 的 base-content 偏灰，正文补一档亮度，暗色下更清晰
+  color: #d4d4d8;
+}
+body {
+  background-color: inherit;
+  color: inherit;
+}
+
+// 标签云的深浅由数据决定，主题相关的映射放在 CSS 里做：
+// 浅色底上 70% 的灰几乎看不清，暗色底上同理反过来，这里各自收进可读区间
+.tag-cloud a {
+  color: hsl(0 0% calc(var(--tag-lightness, 60) * 0.62%));
+}
+html.dark .tag-cloud a {
+  color: hsl(0 0% calc(100% - var(--tag-lightness, 60) * 0.55%));
 }

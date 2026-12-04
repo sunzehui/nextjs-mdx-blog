@@ -310,7 +310,8 @@ pre[class*='language-'] > code[class*='language-'] {
 
 .highlight-line {
   // -mx-4
-  @apply border-l-4  bg-slate-500 bg-opacity-50;
+  // 原来的 bg-opacity-50 把深色代码底提亮到 #404854，注释/关键字几乎溶进底色，这里降一档
+  @apply border-l-4 bg-slate-500 bg-opacity-20;
 }
 
 .line-number::before {

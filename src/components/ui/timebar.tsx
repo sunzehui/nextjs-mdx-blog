@@ -21,7 +21,7 @@ export const TimeBar: FC<TimeBarProps> = ({ time }) => {
     <time
       dateTime={isoDate(time)}
       title={absolute}
-      className="text-neutral-500 text-md font-light "
+      className="text-neutral-500 dark:text-neutral-400 text-md font-normal "
     >
       {label}
     </time>

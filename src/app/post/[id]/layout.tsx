@@ -22,7 +22,7 @@ const PostHeader: FC<PostHeaderProps> = ({ post }) => {
       <h1 className="w-full text-zinc-800 dark:text-zinc-200 ">
         {post.title}
       </h1>
-      <div className="text-neutral-500 text-md font-light ">
+      <div className="text-neutral-500 dark:text-neutral-400 text-md font-light ">
         发布日期：
         <time dateTime={dateFormat(post.date) ?? undefined}>
           {dateFormat(post.date)}
@@ -33,7 +33,7 @@ const PostHeader: FC<PostHeaderProps> = ({ post }) => {
         {post.readingTime.words}字
       </div>
       {post.desc ? <p className='mt-5'>{post.desc}</p> : null}
-      <span className='h-px bg-slate-300'></span>
+      <span className='h-px bg-slate-300 dark:bg-slate-700'></span>
     </div>
   )
 }
@@ -67,13 +67,13 @@ const PostNav: FC<PostNavProps> = ({ newer, older }) => {
     <nav className="mt-8 pt-4 border-t border-slate-200/60 dark:border-slate-700/60 flex flex-col gap-2 text-sm" aria-label="文章导航">
       {newer ? (
         <Link href={`/post/${newer.id}`} className="hover-underline break-all">
-          <span className="text-neutral-500">较新一篇：</span>
+          <span className="text-neutral-500 dark:text-neutral-400">较新一篇：</span>
           {newer.title}
         </Link>
       ) : null}
       {older ? (
         <Link href={`/post/${older.id}`} className="hover-underline break-all">
-          <span className="text-neutral-500">较早一篇：</span>
+          <span className="text-neutral-500 dark:text-neutral-400">较早一篇：</span>
           {older.title}
         </Link>
       ) : null}

@@ -19,7 +19,7 @@ function TagInfo({ tag, posts }: TagInfoProps) {
           <span className="px-3 text-2xl ">
             标签：{tag}
           </span>
-          <span className="text-font-secondary">
+          <span className="text-font-secondary dark:text-neutral-400">
             共{posts.length}篇文章
           </span>
         </div>

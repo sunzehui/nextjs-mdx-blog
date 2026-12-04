@@ -12,13 +12,14 @@ export const Card: FC<Card> = ({ children, className, title }) => {
   return (
     <div
       className={clsxm(
-        "w-full desktop:px-[20px] px-3 py-3 rounded-lg dark:text-base-content",
+        // 不再依赖 daisyUI 的 base-content（它跟的是系统偏好而不是 class），直接继承 html 上的主题文字色
+        "w-full desktop:px-[20px] px-3 py-3 rounded-lg",
         "flex flex-col",
         className
       )}
     >
       {title ?
-        <span className="text-neutral-500 text-sm font-normal mb-3">{title}</span>
+        <span className="text-neutral-500 dark:text-neutral-400 text-sm font-normal mb-3">{title}</span>
         : null
       }
       {children}

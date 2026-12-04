@@ -33,9 +33,9 @@ const ArchiveCard = ({ archives }: ArchiveCardProps) => {
     <Card title='归档'>
       {
         years.map((year) => (
-          <Link key={year} href={'/archives/'} className='flex justify-between items-center text-sm px-2 rounded-xl transition duration-300 py-1 hover:bg-gray-500'>
+          <Link key={year} href={'/archives/'} className='flex justify-between items-center text-sm px-2 rounded-xl transition duration-300 py-1 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-500/10'>
             <span className='year'>{year}</span>
-            <span className='num bg-gray-500 rounded-xl px-3'>{archives[year].length}</span>
+            <span className='num bg-neutral-200 dark:bg-neutral-700 text-neutral-600 dark:text-neutral-100 rounded-xl px-3'>{archives[year].length}</span>
           </Link>
         ))
       }
