@@ -39,3 +39,5 @@ next-env.d.ts
 
 # 同步脚本的运行报告（产物清单 .sync-manifest.json 需要提交）
 .sync-report.json
+# 旧站同步脚本的运行报告（产物清单 .sync-old-manifest.json 需要提交）
+.sync-old-report.json

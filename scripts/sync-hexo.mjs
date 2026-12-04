@@ -631,8 +631,18 @@ const main = async () => {
         return entry.isDirectory() ? walk(abs) : [abs]
       })
     }
+    // 只清自己写过的 slug 目录：public/images 里还有 sync-old-blog 的产物，不能一把梭清空
+    const ownedSlugs = new Set()
+    for (const rel of [...manifest.assets, ...previous.assets]) {
+      const [, , slug] = rel.split(path.sep)
+      if (slug) ownedSlugs.add(slug)
+    }
     for (const abs of walk(IMAGES_DIR)) {
-      if (!nextSets.assets.has(path.relative(ROOT, abs))) fs.rmSync(abs)
+      const rel = path.relative(ROOT, abs)
+      const [, , slug] = rel.split(path.sep)
+      if (nextSets.assets.has(rel)) continue
+      if (!ownedSlugs.has(slug)) continue
+      fs.rmSync(abs)
     }
   }
 
