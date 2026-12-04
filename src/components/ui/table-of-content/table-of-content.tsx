@@ -3,7 +3,7 @@ import useProgress from '@/hooks/useProgress';
 import useScrollSpy from '@/hooks/useScrollSpy';
 import { clsxm } from '@/utils/helper';
 import { useReducedMotion, motion } from 'framer-motion';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ProgressBar from './progress-bar';
 
 interface Heading {
@@ -20,6 +20,7 @@ const SCROLL_OFFSET = 72;
 
 const TableOfContent = () => {
   const [headings, setHeadings] = useState<Heading[]>([]);
+  const listRef = useRef<HTMLUListElement>(null);
   const shouldReduceMotion = useReducedMotion();
   const readingProgress = useProgress();
 
@@ -38,14 +39,16 @@ const TableOfContent = () => {
   }, []);
 
   const ids = useMemo(() => headings.map((item) => item.id), [headings]);
-  const currentActiveIndex = useScrollSpy(ids, { offset: SCROLL_OFFSET });
+  const { activeIndex: currentActiveIndex, progress: tocProgress } = useScrollSpy(ids, {
+    offset: SCROLL_OFFSET,
+    listRef,
+  });
 
   /**
-   * Only show the table of content between 2% and 95%
-   * of the page scrolled.
+   * 目录在「开始读正文」之后出现，一直保留到页面底部：
+   * 以前按整页滚动 95% 就隐藏，读到最后一节时目录已经没了。
    */
-  const shouldShowTableOfContent =
-    readingProgress > 0.02 && readingProgress < 0.95;
+  const shouldShowTableOfContent = readingProgress > 0.02;
 
   const variants = {
     hide: {
@@ -73,11 +76,16 @@ const TableOfContent = () => {
   return (
     <motion.nav
       aria-label="文章目录"
-      className='sm:flex hidden box-border py-3 pr-3'
-      hidden={!shouldShowTableOfContent}>
-      <ProgressBar progress={readingProgress} />
+      className={clsxm(
+        'sm:flex hidden box-border py-3 pr-3',
+        // hidden 属性会被 sm:flex 的 display 覆盖，改用透明 + 不可交互
+        !shouldShowTableOfContent && 'pointer-events-none'
+      )}
+      aria-hidden={!shouldShowTableOfContent}
+      inert={!shouldShowTableOfContent}>
+      <ProgressBar progress={tocProgress} />
       {headings.length > 0 ? (
-        <ul className='flex flex-col space-y-3 ml-3'>
+        <ul ref={listRef} className='flex flex-col space-y-3 ml-3'>
           {headings.map((item, index) => (
             <motion.li
               initial="hide"

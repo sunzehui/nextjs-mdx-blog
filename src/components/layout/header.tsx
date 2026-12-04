@@ -1,9 +1,10 @@
 import Link from "next/link";
+import ThemeToggle from "./theme-toggle";
 
 export default function Header() {
   return <>
-    <div className="pt-9 pb-5 px-4 flex flex-col justify-center items-start blog-container mx-auto">
-      <div className="justify-start items-start gap-[20px] inline-flex text-sm font-normal leading-relaxed">
+    <div className="pt-9 pb-5 px-4 flex justify-between items-center gap-4 blog-container mx-auto">
+      <nav aria-label="主导航" className="justify-start items-start gap-[20px] inline-flex text-sm font-normal leading-relaxed">
         <Link href={`/post`}>
           文章
         </Link>
@@ -11,7 +12,8 @@ export default function Header() {
         <Link href={'/tags'}>标签</Link>
         <Link href="/links">友链</Link>
         <Link href="/about">关于</Link>
-      </div>
+      </nav>
+      <ThemeToggle />
     </div>
   </>
 }

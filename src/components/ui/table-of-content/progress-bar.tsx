@@ -1,8 +1,11 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import React, { useEffect } from 'react';
 
+/**
+ * 不设 maxHeight：进度条高度由 flex 拉伸成与目录列表等高，
+ * 这样 progress 换算出的像素位置才能和目录项对齐。
+ */
 const ProgressBarWrapper = {
-  maxHeight: '425px',
   width: '2px',
   backgroundColor: 'rgb(87, 95, 117)',
 }
@@ -20,9 +23,8 @@ const ProgressBar = ({ progress }: { progress: number }) => {
     }),
   };
 
-  useEffect(() => setVisibility(progress >= 0.07 && progress <= 0.95), [
-    progress,
-  ]);
+  // 只做「刚开始读」时的淡入，读到结尾不能消失，否则最后一节会没有进度
+  useEffect(() => setVisibility(progress > 0.02), [progress]);
 
   return (
     <motion.div
