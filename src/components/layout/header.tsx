@@ -9,8 +9,8 @@ export default function Header() {
         </Link>
         <Link href="/archives">归档</Link>
         <Link href={'/tags'}>标签</Link>
-        <div>友链</div>
-        <div>关于</div>
+        <Link href="/links">友链</Link>
+        <Link href="/about">关于</Link>
       </div>
     </div>
   </>

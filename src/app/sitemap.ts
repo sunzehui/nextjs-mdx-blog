@@ -12,6 +12,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl('/post'), lastModified: now },
     { url: absoluteUrl('/archives'), lastModified: now },
     { url: absoluteUrl('/tags'), lastModified: now },
+    { url: absoluteUrl('/links'), lastModified: now },
+    { url: absoluteUrl('/about'), lastModified: now },
   ]
 
   const postRoutes: MetadataRoute.Sitemap = metas.map((meta) => ({

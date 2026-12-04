@@ -32,7 +32,7 @@ const PostHeader: FC<PostHeaderProps> = ({ post }) => {
         <GapPoint />
         {post.readingTime.words}字
       </div>
-      {post.desc ? <p className='mt-5'>{post.desc}</p> : null}
+      {post.desc && !post.descInBody ? <p className='mt-5'>{post.desc}</p> : null}
       <span className='h-px bg-slate-300 dark:bg-slate-700'></span>
     </div>
   )

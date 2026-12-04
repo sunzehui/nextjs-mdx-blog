@@ -36,3 +36,6 @@ next-env.d.ts
 
 # 本地工具产出的工作区数据（记忆、日志）
 /.workbuddy/
+
+# 同步脚本的运行报告（产物清单 .sync-manifest.json 需要提交）
+.sync-report.json

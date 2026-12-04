@@ -86,7 +86,7 @@ export default async function PagePostDetail({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <MDXLayoutRenderer mdxSource={mdxSource} />
+      <MDXLayoutRenderer mdxSource={mdxSource} base={meta.slug} />
     </div>
   )
 }

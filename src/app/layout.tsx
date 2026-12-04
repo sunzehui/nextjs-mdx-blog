@@ -76,28 +76,25 @@ export default async function RootLayout({
 
 const SayHi = () => {
   const { version } = PKG
-  return (
-    <script
-      dangerouslySetInnerHTML={{
-        __html: `var version = "${version}";
-    (${function () {
-            console.log(
-              `%c hui ${version} %c https://hui.zone `,
-              'color: #fff; margin: 1em 0; padding: 5px 0; background: #39C5BB;',
-              'margin: 1em 0; padding: 5px 0; background: #efefef;',
-            )
+  // 之前是把一个函数 toString() 后内联，构建压缩会把函数里的 version 改名成别的标识符，
+  // 页面里跑起来就是 "a is not defined"，整段横幅脚本直接抛错。改成直接拼字符串。
+  const script = `var version = ${JSON.stringify(version)};
+(function () {
+  console.log(
+    "%c hui " + version + " %c https://hui.zone ",
+    "color: #fff; margin: 1em 0; padding: 5px 0; background: #39C5BB;",
+    "margin: 1em 0; padding: 5px 0; background: #efefef;"
+  );
+  var motto = [
+    "Written by TypeScript, Coding with Love.",
+    "--------",
+    "Stay hungry. Stay foolish. --Steve Jobs",
+    ""
+  ].join("\\n");
+  if (document.firstChild && document.firstChild.nodeType !== Node.COMMENT_NODE) {
+    document.prepend(document.createComment(motto));
+  }
+})();`
 
-            const motto = `
-Written by TypeScript, Coding with Love.
---------
-Stay hungry. Stay foolish. --Steve Jobs
-`
-
-            if (document.firstChild?.nodeType !== Node.COMMENT_NODE) {
-              document.prepend(document.createComment(motto))
-            }
-          }.toString()})();`,
-      }}
-    />
-  )
+  return <script dangerouslySetInnerHTML={{ __html: script }} />
 }

@@ -45,6 +45,16 @@ const toStringArray = (value: unknown): string[] => {
   return []
 }
 
+/** 压成纯文本，只用来判断摘要和正文开头是不是同一段话 */
+const toPlainText = (text: string) =>
+  text
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/[#>*`_\-[\]()]/g, ' ')
+    .replace(/\s+/g, '')
+
 /**
  * 只读取 frontmatter 和正文字数，不做 MDX 编译。
  * 「读 meta」和「渲染正文」是两条路径，列表页不应该触发 esbuild。
@@ -62,40 +72,53 @@ const readPostMeta = (file: string): PostMeta => {
   const date = toCalendarDate(dateLiteral ?? data.date)
   if (!date) throw new Error(`[blog] 文章 ${file} 的 date 无法解析`)
 
+  const desc = typeof data.desc === 'string' ? data.desc : ''
+  // hexo 的摘要是正文开头那一段，正文里同样有，文章页再渲染一遍就重复了
+  const descHead = toPlainText(desc.replace(/…$/, '')).slice(0, 20)
+
   return {
     title,
     date,
     timestamp: data.date instanceof Date ? data.date.getTime() : date.getTime(),
-    desc: typeof data.desc === 'string' ? data.desc : '',
+    desc,
+    descInBody: descHead.length >= 12 && toPlainText(content).startsWith(descHead),
     slug,
     id: idOf(slug),
     tags: toStringArray(data.tags),
     readingTime: readingTime(content),
+    hidden: data.hidden === true,
+    math: data.math === true || data.mathjax === true,
   }
 }
 
-let metaCache: PostMeta[] | null = null
+let allMetaCache: PostMeta[] | null = null
 
 /**
- * 构建期内容不变，结果可以缓存；开发模式下每次重新读取，
- * 避免新增文章后必须重启 dev server。
+ * 含 hidden 在内的全量 meta。构建期内容不变，生产环境缓存；
+ * 开发模式下每次重新读取，避免新增文章后必须重启 dev server。
  */
-export const getAllPostsMeta = async (): Promise<PostMeta[]> => {
-  if (metaCache) return metaCache
+const getAllMetas = async (): Promise<PostMeta[]> => {
+  if (allMetaCache) return allMetaCache
 
   const metas = listPostFiles()
     .map(readPostMeta)
     .sort((a, b) => b.timestamp - a.timestamp || a.slug.localeCompare(b.slug))
 
-  if (process.env.NODE_ENV === 'production') metaCache = metas
+  if (process.env.NODE_ENV === 'production') allMetaCache = metas
   return metas
+}
+
+/** 对外只暴露"可见"的文章：列表、归档、标签云、sitemap、feed 都走这里 */
+export const getAllPostsMeta = async (): Promise<PostMeta[]> => {
+  const metas = await getAllMetas()
+  return metas.some(meta => meta.hidden) ? metas.filter(meta => !meta.hidden) : metas
 }
 
 export const getPostBySlug = cache(async (slug: string): Promise<PostDetail> => {
   const file = listPostFiles().find(item => slugOf(item) === slug)
   if (!file) throw new Error(`[blog] 找不到文章 ${slug}`)
 
-  const meta = (await getAllPostsMeta()).find(item => item.slug === slug)
+  const meta = (await getAllMetas()).find(item => item.slug === slug)
   if (!meta) throw new Error(`[blog] 找不到文章 ${slug}`)
 
   const fileContent = fs.readFileSync(path.join(postsDirectory, file), { encoding: 'utf8' })
@@ -109,7 +132,9 @@ export const getPostBySlug = cache(async (slug: string): Promise<PostDetail> => 
       // 是按 unified 11 发布的类型，运行时等价、类型不兼容，这里统一放开
       options.remarkPlugins = [
         ...(options.remarkPlugins ?? []),
-        remarkMath,
+        // 只在声明了 math 的文章里开公式：否则正文里成对的 `$`（PHP 变量、价格）
+        // 会被整段吞成数学模式，KaTeX 还会报一堆 Unicode 警告
+        ...(meta.math ? [remarkMath] : []),
         remarkGfm,
       ] as typeof options.remarkPlugins
       options.rehypePlugins = [
@@ -148,7 +173,8 @@ export const getPostBySlug = cache(async (slug: string): Promise<PostDetail> => 
 })
 
 export const getPost = cache(async (id: string): Promise<PostDetail> => {
-  const metas = await getAllPostsMeta()
+  // 直链可以访问 hidden 文章，所以这里查全量
+  const metas = await getAllMetas()
   // 兼容旧版博客的 .html 后缀
   const meta = metas.find(item => item.id === id.replace(/\.html$/, ''))
   if (!meta) throw new Error('not found')
