@@ -1,3 +1,5 @@
+@use 'sass:map';
+
 // 定义断点
 $breakpoints: (
   sm: 576px,
@@ -8,8 +10,8 @@ $breakpoints: (
 );
 // 创建一个响应式的 mixin
 @mixin respond-above($breakpoint) {
-  @if map-has-key($breakpoints, $breakpoint) {
-    @media (min-width: map-get($breakpoints, $breakpoint)) {
+  @if map.has-key($breakpoints, $breakpoint) {
+    @media (min-width: map.get($breakpoints, $breakpoint)) {
       @content;
     }
   } @else {

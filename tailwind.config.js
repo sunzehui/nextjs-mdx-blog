@@ -21,7 +21,7 @@ module.exports = {
       },
       colors: {
         'font-secondary': 'rgb(115 115 115)',
-        'scrollbar': '##718093',
+        'scrollbar': '#718093',
         'scrollbar-thumb': '#7f8fa6',
         'primary': 'rgb(59 130 246 / 1)',
       }

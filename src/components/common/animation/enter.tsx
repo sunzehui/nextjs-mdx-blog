@@ -1,8 +1,8 @@
 'use client'
-import { motion, Spring } from 'framer-motion'
+import { motion, Transition } from 'framer-motion'
 import { FC } from 'react'
 
-export const softBouncePrest: Spring = {
+export const softBouncePrest: Transition = {
   type: 'spring',
   damping: 10,
   stiffness: 100,

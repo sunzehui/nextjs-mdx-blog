@@ -2,10 +2,11 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faLink, } from '@fortawesome/free-solid-svg-icons'
 import { faGithub } from '@fortawesome/free-brands-svg-icons'
-import { useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
-import { When } from "../common"
+import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import { When } from '../common'
 import { smoothScroll } from '@/utils/helper'
+
 enum LinkType {
   Relative,
   InSite,
@@ -13,59 +14,95 @@ enum LinkType {
   Github,
   Hash
 }
-function checkLinkType(href: string): LinkType {
-  if (href.startsWith('/')) return LinkType.Relative
-  if (href.startsWith('#')) return LinkType.Hash
 
-  const locateUrl = new URL(location.href)
-  const toUrlParser = new URL(href)
+const IN_SITE_SECTIONS = ['post', 'tags', 'archives']
 
-  if (toUrlParser.host === locateUrl.host) {
-    const pathArr = toUrlParser.pathname.split('/').filter(Boolean)
-    const headPath = pathArr[0]
-    if (['post', 'tags', 'archives'].includes(headPath)) return LinkType.InSite
+const parseUrl = (href: string): URL | null => {
+  try {
+    return new URL(href, window.location.href)
+  } catch {
+    return null
   }
-  if (toUrlParser.host === 'github.com') return LinkType.Github
+}
+
+function checkLinkType(href: string): LinkType {
+  if (href.startsWith('#')) return LinkType.Hash
+  if (href.startsWith('/')) return LinkType.Relative
+
+  const url = parseUrl(href)
+  // mailto:、tel: 或无法解析的链接都交给浏览器默认行为
+  if (!url) return LinkType.OutSite
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return LinkType.OutSite
+
+  if (url.host === window.location.host) {
+    const headPath = url.pathname.split('/').filter(Boolean)[0]
+    return IN_SITE_SECTIONS.includes(headPath) ? LinkType.InSite : LinkType.Relative
+  }
+  if (url.host === 'github.com') return LinkType.Github
   return LinkType.OutSite
 }
 
-export const Link = ({ href, children, ...props }: any) => {
+interface MarkdownLinkProps {
+  href?: string
+  children?: React.ReactNode
+  className?: string
+}
+
+export const Link = ({ href, children, className }: MarkdownLinkProps) => {
   const router = useRouter()
-  const [linkType, setLinkType] = useState(LinkType.OutSite)
+  // null 表示还没判断出类型（首屏），此时按普通链接渲染，避免水合前后属性不一致
+  const [linkType, setLinkType] = useState<LinkType | null>(null)
 
   useEffect(() => {
-    setLinkType(checkLinkType(href))
-  }, [])
+    if (href) setLinkType(checkLinkType(href))
+  }, [href])
+
+  if (!href) return <span>{children}</span>
+
+  // 标题锚点由 rehype-autolink-headings 生成，交给 .markdown-body .anchor 控制样式，
+  // 不能套用正文链接的图标与下划线
+  if (className?.split(/\s+/).includes('anchor')) {
+    return <a href={href} className={className}>{children}</a>
+  }
+
+  const isExternal = linkType === LinkType.Github || linkType === LinkType.OutSite
 
   const handleUrlRedirect = (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
-    e.preventDefault()
+    if (isExternal) return
+
     if (linkType === LinkType.Hash) {
-      return smoothScroll(href)
+      e.preventDefault()
+      smoothScroll(href)
+      return
     }
 
-    if (linkType === LinkType.Relative) return router.push(href)
+    if (linkType === LinkType.Relative) {
+      e.preventDefault()
+      router.push(href)
+      return
+    }
 
-    const toUrlParser = new URL(href)
-    if (linkType === LinkType.InSite) return router.push(toUrlParser.pathname)
-
-    window.open(href)
+    if (linkType === LinkType.InSite) {
+      e.preventDefault()
+      const url = parseUrl(href)
+      if (url) router.push(`${url.pathname}${url.search}${url.hash}`)
+    }
   }
 
   return (
-    <>
-      <a href={href}
-        target="_blank"
-        onClick={handleUrlRedirect}
-        className={'border-b border-blue-400 pb-1 hover:bg-blue-200 hover:border-none hover:shadow-[rgba(17,_17,_26,_0.1)_0px_0px_16px] hover:rounded-md transition-all duration-300'}>
+    <a href={href}
+      target={isExternal ? '_blank' : undefined}
+      rel={isExternal ? 'noopener noreferrer' : undefined}
+      onClick={handleUrlRedirect}
+      className={'border-b border-blue-400 pb-1 hover:bg-blue-200 hover:border-none hover:shadow-[rgba(17,_17,_26,_0.1)_0px_0px_16px] hover:rounded-md transition-all duration-300'}>
 
-        <When condition={linkType === LinkType.Github}>
-          <FontAwesomeIcon icon={faGithub} style={{ color: '#808091', }} className={'mr-1'} />
-        </When>
-        <When condition={linkType !== LinkType.Github}>
-          <FontAwesomeIcon icon={faLink} style={{ color: '#808091', }} className={'mr-1'} />
-        </When>
-        {children}
-      </a>
-    </>
+      <When condition={linkType === LinkType.Github}>
+        <FontAwesomeIcon aria-hidden icon={faGithub} style={{ color: '#808091', }} className={'mr-1'} />
+      </When>
+      <When condition={linkType !== LinkType.Github}>
+        <FontAwesomeIcon aria-hidden icon={faLink} style={{ color: '#808091', }} className={'mr-1'} />
+      </When>
+      {children}
+    </a>
   )
 }

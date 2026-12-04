@@ -1,32 +1,19 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: {
-    scrollRestoration: true,
-    serverActions: true,
+  reactStrictMode: true,
+  poweredByHeader: false,
+  // 项目内有 pnpm-workspace.yaml，显式指定 root，避免 Turbopack 向上溯源到其他目录
+  turbopack: {
+    root: __dirname,
   },
-
-  webpack: (config, options) => {
-    config.externals.push({
-      'utf-8-validate': 'commonjs utf-8-validate',
-      bufferutil: 'commonjs bufferutil',
-    })
-
-    // if (
-    //   process.env.SENTRY === 'true' &&
-    //   process.env.NEXT_PUBLIC_SENTRY_DSN &&
-    //   isProd
-    // ) {
-    //   config.plugins.push(
-    //     sentryWebpackPlugin({
-    //       org: 'inneis-site',
-    //
-    //       project: 'springtide',
-    //       authToken: process.env.SENTRY_AUTH_TOKEN,
-    //     }),
-    //   )
-    // }
-
-    return config
+  // 关闭 Next 16 自动写 AGENTS.md（两块：agentRules 与 agentUpgrade），保持仓库干净
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
+  sassOptions: {
+    // 样式仍使用 @import（Dart Sass 3 才会移除），先静音噪音，迁移另开一次改动
+    silenceDeprecations: ['import'],
   },
 }
 

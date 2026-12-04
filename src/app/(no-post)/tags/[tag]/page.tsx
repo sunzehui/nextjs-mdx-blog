@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { Card } from "@/components/layout";
 import { Post } from "@/components/ui";
 import { EnterAnimation } from "@/components/common";
-import { ParsedUrlQuery } from "querystring";
 import { PostMeta } from "@/types/post";
 
 
@@ -45,13 +44,19 @@ function PostList({ posts }: { posts: PostMeta[] }) {
     </Card>
   )
 }
-interface PageParams extends ParsedUrlQuery {
+interface PageParams {
   tag: string
 }
-export default async function Page({ params }: { params: PageParams }) {
-  const { tag } = params
 
-  const posts = await getList({ tag })
+interface PageProps {
+  // Next 15+ 起动态路由参数为 Promise
+  params: Promise<PageParams>
+}
+
+export default async function Page({ params }: PageProps) {
+  const { tag } = await params
+
+  const posts = await getList(tag)
   if(!posts.length) return notFound()
 
   return (
@@ -62,12 +67,13 @@ export default async function Page({ params }: { params: PageParams }) {
   )
 }
 
-export const generateMetadata = async ({ params }: { params: PageParams }) => {
-  const { tag } = params
+export const generateMetadata = async ({ params }: PageProps) => {
+  const { tag } = await params
 
   return {
-    title: `标签-${tag}-孙泽辉`,
-    description: `标签-${tag}`
+    title: `标签：${tag}`,
+    description: `标签「${tag}」下的全部文章`,
+    alternates: { canonical: `/tags/${encodeURIComponent(tag)}` }
   }
 }
 

@@ -8,8 +8,9 @@ import { FC } from "react"
 import { Archives, getArchives } from "@app/feed/post"
 
 export const metadata: Metadata = {
-  title: '归档-孙泽辉',
-  description: '归档'
+  title: '归档',
+  description: '按年份浏览全部文章',
+  alternates: { canonical: '/archives' }
 }
 
 interface RecordProps {
@@ -84,6 +85,7 @@ export default async function Page() {
   const years = Object.keys(archives).sort((a, b) => parseInt(b) - parseInt(a))
   return (
     <Card className={`flex flex-col gap-10`}>
+      <h1 className="sr-only">文章归档</h1>
       <Years years={years} archives={archives} />
     </Card>
   )

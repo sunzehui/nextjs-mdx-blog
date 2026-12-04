@@ -5,10 +5,11 @@ interface CodeProps extends PropsWithChildren {
 }
 
 const Code = (props: CodeProps)=>{
-  if (props.className?.startsWith('language-')) {
-    return <>
+  if (props.className?.includes('language-')) {
+    // 保留 <code class="language-xxx">，prism 主题的选择器依赖这个类名
+    return <code className={props.className}>
       {props.children}
-    </>
+    </code>
   }
   return <code className="highlight-words">
     {props.children}

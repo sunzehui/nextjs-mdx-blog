@@ -2,6 +2,12 @@
 .markdown-body {
   @apply text-base break-words leading-8 prose dark:prose-invert max-w-none;
 
+  // 原生 #hash 跳转时给标题留出呼吸空间
+  h2,
+  h3 {
+    scroll-margin-top: 5rem;
+  }
+
   // Heading
   .anchor {
     @apply text-zinc-900 no-underline;

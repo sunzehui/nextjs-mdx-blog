@@ -33,3 +33,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 本地工具产出的工作区数据（记忆、日志）
+/.workbuddy/

@@ -34,14 +34,16 @@ const TagCloud: FC<TagCloudProps> = ({ tags }) => {
 };
 
 export const metadata: Metadata = {
-  title: '标签-孙泽辉',
-  description: '标签'
+  title: '标签',
+  description: '按标签浏览全部文章',
+  alternates: { canonical: '/tags' }
 }
 export default async function Page() {
   const tags = await getTags()
 
   return (
     <Card>
+      <h1 className="sr-only">全部标签</h1>
       <EnterAnimation>
         <TagCloud tags={tags} />
       </EnterAnimation>

@@ -1,8 +1,7 @@
 import type { FC, PropsWithChildren } from 'react'
-import { ParsedUrlQuery } from "querystring";
 
 declare global {
-  export type NextPageParams<P extends ParsedUrlQuery, Props = {}> = PropsWithChildren<
+  export type NextPageParams<P extends Record<string, string> = Record<string, string>, Props = {}> = PropsWithChildren<
     {
       params: P
     } & Props
@@ -16,3 +15,5 @@ declare global {
     P
 
 }
+
+export { }

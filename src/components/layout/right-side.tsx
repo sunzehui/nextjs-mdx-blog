@@ -10,11 +10,11 @@ interface TagProps {
 const TagCard = ({ tags }: TagProps) => {
   return (
       <Card title={'标签'}>
-        <div className="tag-group">
+        <div className="tag-group max-h-[40vh] overflow-y-auto">
           {tags.map((tag) => (
             <Link
               className="inline-block leading-none text-md mr-2 py-2 hover-underline"
-              key={tag.name} href={`/tags/${tag.name}`} >
+              key={tag.name} href={`/tags/${encodeURIComponent(tag.name)}`} >
               #{tag.name}
             </Link>
           ))}
@@ -50,7 +50,7 @@ const RightSide = async (props: PropsWithChildren) => {
   const archives = await getArchives()
 
   return (
-    <aside className="flex flex-col gap-5 sticky top-5 h-full w-[260px] shrink-0">
+    <aside aria-label="站点信息" className="flex flex-col gap-5 sticky top-5 h-full w-[260px] shrink-0">
       <ArchiveCard archives={archives} />
       <TagCard tags={tags} />
       {props.children}

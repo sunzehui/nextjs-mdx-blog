@@ -3,128 +3,109 @@ import useProgress from '@/hooks/useProgress';
 import useScrollSpy from '@/hooks/useScrollSpy';
 import { clsxm } from '@/utils/helper';
 import { useReducedMotion, motion } from 'framer-motion';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import ProgressBar from './progress-bar';
 
+interface Heading {
+  id: string;
+  title: string;
+  level: 2 | 3;
+}
+
 /**
- * This offset is meant for the smooth scrolling and
- * Scrollspy to take into account the header height
+ * 标题吸顶时预留的偏移量，点击目录与高亮判定共用同一套坐标，
+ * 否则最后几个标题永远无法被选中。
  */
+const SCROLL_OFFSET = 72;
+
 const TableOfContent = () => {
-  const [ids, setIds] = useState<Array<{ id: string; title: string }>>(
-    []
-  );
-
-  useEffect(() => {
-    /**
-     * Working around some race condition quirks :) (don't judge)
-     * TODO @MaximeHeckel: see if there's a better way through a remark plugin to do this
-     */
-    setTimeout(() => {
-      const titles = document.querySelectorAll('h2');
-      const idArrays = Array.prototype.slice
-        .call(titles)
-        .map((title) => ({ id: title.id, title: title.innerText })) as Array<{
-          id: string;
-          title: string;
-        }>;
-      setIds(idArrays);
-    }, 500);
-  }, []);
-
-
+  const [headings, setHeadings] = useState<Heading[]>([]);
   const shouldReduceMotion = useReducedMotion();
   const readingProgress = useProgress();
 
+  useEffect(() => {
+    const container = document.querySelector('.markdown-body');
+    if (!container) return;
+
+    // 正文已随 RSC 一起到达，mount 后即可取到，不需要再 setTimeout 猜时机
+    const nodes = Array.from(container.querySelectorAll<HTMLElement>('h2[id], h3[id]'));
+    setHeadings(
+      nodes.map((node) => {
+        const level = node.tagName === 'H3' ? 3 : 2;
+        return { id: node.id, title: node.innerText.trim(), level };
+      })
+    );
+  }, []);
+
+  const ids = useMemo(() => headings.map((item) => item.id), [headings]);
+  const currentActiveIndex = useScrollSpy(ids, { offset: SCROLL_OFFSET });
+
   /**
-   * Only show the table of content between 7% and 95%
+   * Only show the table of content between 2% and 95%
    * of the page scrolled.
    */
   const shouldShowTableOfContent =
     readingProgress > 0.02 && readingProgress < 0.95;
 
-  /**
-   * Variants handling hidding/showing the table of content
-   * based on the amount scrolled by the reader
-   */
   const variants = {
     hide: {
       opacity: shouldReduceMotion ? 1 : 0,
     },
-    show: (shouldShowTableOfContent: boolean) => ({
-      opacity: shouldReduceMotion || shouldShowTableOfContent ? 1 : 0,
+    show: (show: boolean) => ({
+      opacity: shouldReduceMotion || show ? 1 : 0,
     }),
   };
 
-  /**
-   * Handles clicks on links of the table of content and smooth
-   * scrolls to the corresponding section.
-   * @param {React.MouseEvent} event the click event
-   * @param {string} id the id of the section to scroll to
-   */
   const handleLinkClick = (event: React.MouseEvent, id: string) => {
     event.preventDefault();
-    console.log('click', id);
 
-    const element = document.getElementById(id)!;
-    const bodyRect = document.body.getBoundingClientRect().top;
-    const elementRect = element.getBoundingClientRect().top;
-    const elementPosition = elementRect - bodyRect;
+    const element = document.getElementById(id);
+    if (!element) return;
 
-    /**
-     * Note @MaximeHeckel: This doesn't work on Safari :(
-     * TODO: find an alternative for Safari
-     */
+    // 让锚点可分享，同时不触发浏览器的默认跳转
+    window.history.replaceState(null, '', `#${id}`);
     window.scrollTo({
-      top: elementPosition,
-      behavior: 'smooth',
+      top: element.getBoundingClientRect().top + window.scrollY - SCROLL_OFFSET,
+      behavior: shouldReduceMotion ? 'auto' : 'smooth',
     });
   };
-  /**
-   * Get the index of the current active section that needs
-   * to have its corresponding title highlighted in the
-   * table of content
-   */
-  const [currentActiveIndex,scrolled] = useScrollSpy(
-    ids.map(
-      (item) => document.querySelector(`[id="${item.id}"]`)!
-    )
-  );
 
   return (
-    <motion.div
+    <motion.nav
+      aria-label="文章目录"
       className='sm:flex hidden box-border py-3 pr-3'
       hidden={!shouldShowTableOfContent}>
       <ProgressBar progress={readingProgress} />
-      {ids.length > 0 ? (
-        <ul className='flex flex-col space-y-4 ml-3'>
-          {ids.map((item, index) => {
-            return (
-              <motion.li
-                initial="hide"
-                className={clsxm({
-                  'text-primary': currentActiveIndex === index
-                },'hover:text-slate-50 duration-300')}
-                variants={variants}
-                animate="show"
-                transition={{ type: 'spring' }}
-                key={item.id}
-                custom={shouldShowTableOfContent}
+      {headings.length > 0 ? (
+        <ul className='flex flex-col space-y-3 ml-3'>
+          {headings.map((item, index) => (
+            <motion.li
+              initial="hide"
+              variants={variants}
+              animate="show"
+              transition={{ type: 'spring' }}
+              key={item.id}
+              custom={shouldShowTableOfContent}
+            >
+              <a
+                href={`#${item.id}`}
+                onClick={(event) => handleLinkClick(event, item.id)}
+                aria-current={currentActiveIndex === index ? 'location' : undefined}
+                className={clsxm(
+                  'block transition-colors duration-200 hover:text-primary',
+                  item.level === 3 && 'pl-3 text-xs',
+                  currentActiveIndex === index
+                    ? 'text-primary'
+                    : 'text-neutral-500 dark:text-neutral-400'
+                )}
               >
-                <a
-                  href={`#${item.id}`}
-                  onClick={(event) =>
-                    handleLinkClick(event, item.id)
-                  }
-                >
-                  {item.title}
-                </a>
-              </motion.li>
-            );
-          })}
+                {item.title}
+              </a>
+            </motion.li>
+          ))}
         </ul>
       ) : null}
-    </motion.div>
+    </motion.nav>
   );
 };
 

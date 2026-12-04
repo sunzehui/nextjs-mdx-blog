@@ -1,16 +1,29 @@
 'use client'
-import { fromNow } from "@/utils/time"
-import { FC } from "react"
+import { dateFormat, fromNow, isoDate } from "@/utils/time"
+import { FC, useEffect, useState } from "react"
 
-interface TagProps {
+interface TimeBarProps {
   time: Date | string
 }
-export const TimeBar: FC<TagProps> = ({ time }) => {
-  const timeNow = fromNow(time)
+/**
+ * 首屏渲染绝对日期（服务端/客户端结果一致，不会水合报错），
+ * 挂载后再切换成「3 天前」这类相对时间。
+ */
+export const TimeBar: FC<TimeBarProps> = ({ time }) => {
+  const absolute = dateFormat(time) ?? ''
+  const [label, setLabel] = useState(absolute)
+
+  useEffect(() => {
+    setLabel(fromNow(time) || absolute)
+  }, [time, absolute])
 
   return (
-    <div className="text-neutral-500 text-md font-light ">
-      {timeNow}
-    </div>
+    <time
+      dateTime={isoDate(time)}
+      title={absolute}
+      className="text-neutral-500 text-md font-light "
+    >
+      {label}
+    </time>
   )
 }

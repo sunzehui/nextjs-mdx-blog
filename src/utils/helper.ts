@@ -1,43 +1,40 @@
-import clsx from 'clsx'
+import clsx, { ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
 
-export const clsxm = (...args: any[]) => {
-  return twMerge(clsx(args))
+export const clsxm = (...inputs: ClassValue[]) => {
+  return twMerge(clsx(inputs))
 }
-function easeOutSine(x: number): number {
-  return Math.sin((x * Math.PI) / 2);
-}
-export function smoothScroll(hash: `#${string}`) {
-  // 根据 hash 获取目标元素
-  const title = hash.replace('#', '')
-  const selector = decodeURIComponent(title);
-  const target = document.getElementById(selector);
 
-  if (!target) return;
+const easeOutSine = (x: number) => Math.sin((x * Math.PI) / 2)
 
-  // 目标元素距离页面顶部的scrollTop值
-  const targetScrollTop = target.offsetTop;
+/**
+ * 平滑滚动到锚点。
+ * 用 getBoundingClientRect + scrollY 计算绝对位置，
+ * 之前的 offsetTop 是相对 offsetParent 的，嵌在卡片里的标题会滚偏。
+ */
+export function smoothScroll(hash: `#${string}` | string) {
+  const id = decodeURIComponent(hash.replace(/^#/, ''))
+  const target = document.getElementById(id)
+  if (!target) return
 
-  // 当前的scrollTop值
-  let currentScrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const top = target.getBoundingClientRect().top + window.scrollY - 16
 
-  const startTime = Date.now();
-  function scroll() {
-    const elapsedTime = Date.now() - startTime;
-
-    // 计算当前进度 
-    const progress = elapsedTime / 800;
-
-    // 根据 easedSine 计算当前滚动距离
-    const deltaScrollTop = targetScrollTop * easeOutSine(progress);
-
-    currentScrollTop = deltaScrollTop;
-    window.scrollTo(0, currentScrollTop);
-
-    if (progress < 1) {
-      requestAnimationFrame(scroll);
-    }
+  if (prefersReducedMotion) {
+    window.scrollTo(0, top)
+    return
   }
 
-  scroll();
+  const startTop = window.scrollY
+  const distance = top - startTop
+  const duration = 400
+  const startTime = performance.now()
+
+  const step = (now: number) => {
+    const progress = Math.min(1, (now - startTime) / duration)
+    window.scrollTo(0, startTop + distance * easeOutSine(progress))
+    if (progress < 1) requestAnimationFrame(step)
+  }
+
+  requestAnimationFrame(step)
 }

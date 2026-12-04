@@ -1,26 +1,21 @@
-
 import { GapPoint, Tag } from '@/components/ui';
 import { dateFormat, durationFormat } from '@/utils/time';
 import { EnterAnimation } from '@/components/common';
 import { getAllPostsMeta, getPost } from '@/lib/mdx';
 import { FC, ReactNode } from 'react';
-import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { PostMeta } from '@/types/post';
 import { Card } from '@/components/layout';
 import TableOfContent from '@/components/ui/table-of-content';
-import { ParsedUrlQuery } from 'querystring';
 import RightSide from '@/components/layout/right-side';
 import Footer from '@/components/layout/footer';
 import Header from '@/components/layout/header';
+import Link from 'next/link';
 
-interface PostNavProps {
-  prevPost: PostMeta | null
-  nextPost: PostMeta | null
-}
 interface PostHeaderProps {
   post: PostMeta
 }
+
 const PostHeader: FC<PostHeaderProps> = ({ post }) => {
   return (
     <div>
@@ -28,23 +23,19 @@ const PostHeader: FC<PostHeaderProps> = ({ post }) => {
         {post.title}
       </h1>
       <div className="text-neutral-500 text-md font-light ">
-        发布日期：{dateFormat(post.date)}
+        发布日期：
+        <time dateTime={dateFormat(post.date) ?? undefined}>
+          {dateFormat(post.date)}
+        </time>
         <GapPoint />
         {durationFormat(post.readingTime.time)}
         <GapPoint />
         {post.readingTime.words}字
       </div>
-      <p className='mt-5'>
-        {post.desc}
-      </p>
+      {post.desc ? <p className='mt-5'>{post.desc}</p> : null}
       <span className='h-px bg-slate-300'></span>
     </div>
   )
-}
-
-
-interface PostContentProps {
-  code: string
 }
 
 const PostFooter = ({ post }: { post: PostMeta }) => {
@@ -52,40 +43,69 @@ const PostFooter = ({ post }: { post: PostMeta }) => {
     <div className="w-full justify-between items-start inline-flex">
       <div className="w-full py-[3px] flex flex-wrap">
         {
-          !post.tags && <Tag val={'未归档'} />
+          post.tags.length === 0 && <Tag val={'未归档'} />
         }
         {
-          post.tags && post.tags.map((tag, idx) => {
-            return <Tag key={tag} val={tag} />
-          })
+          post.tags.map((tag) => (
+            <Tag key={tag} val={tag} />
+          ))
         }
       </div>
     </div>
   )
 }
-interface PageParams extends ParsedUrlQuery {
-  id: string
+
+interface PostNavProps {
+  newer: PostMeta | null
+  older: PostMeta | null
 }
-const LeftSide = () => {
+
+const PostNav: FC<PostNavProps> = ({ newer, older }) => {
+  if (!newer && !older) return null
+
   return (
-    <div className="flex flex-col gap-5 break-words">
-      <TableOfContent />
-    </div>
+    <nav className="mt-8 pt-4 border-t border-slate-200/60 dark:border-slate-700/60 flex flex-col gap-2 text-sm" aria-label="文章导航">
+      {newer ? (
+        <Link href={`/post/${newer.id}`} className="hover-underline break-all">
+          <span className="text-neutral-500">较新一篇：</span>
+          {newer.title}
+        </Link>
+      ) : null}
+      {older ? (
+        <Link href={`/post/${older.id}`} className="hover-underline break-all">
+          <span className="text-neutral-500">较早一篇：</span>
+          {older.title}
+        </Link>
+      ) : null}
+    </nav>
   )
 }
+
+interface PageParams {
+  id: string
+}
+
 interface PostLayoutProps {
-  params: PageParams;
+  // Next 15+ 起动态路由参数为 Promise
+  params: Promise<PageParams>;
   children: ReactNode
 }
+
 export default async function PagePostDetail({
   params,
   children
 }: PostLayoutProps) {
-  // @TODO: 适配旧版blog，待删除
-  const id = params.id.endsWith('.html') ? params.id.slice(0, -5) : params.id
+  const { id: rawId } = await params
+  // @TODO: 适配旧版blog的 .html 后缀，待废弃后删除
+  const id = rawId.endsWith('.html') ? rawId.slice(0, -5) : rawId
 
-  const postPayload = await getPost(id).catch(e => notFound())
+  const postPayload = await getPost(id).catch(() => notFound())
   const post = postPayload.meta
+
+  const metas = await getAllPostsMeta()
+  const currentIndex = metas.findIndex(meta => meta.id === post.id)
+  const newer = currentIndex > 0 ? metas[currentIndex - 1] : null
+  const older = currentIndex >= 0 && currentIndex < metas.length - 1 ? metas[currentIndex + 1] : null
 
   return (
     <>
@@ -97,40 +117,15 @@ export default async function PagePostDetail({
               <PostHeader post={post} />
               {children}
               <PostFooter post={post} />
+              <PostNav newer={newer} older={older} />
             </EnterAnimation>
           </Card>
         </div>
         <RightSide>
-            <TableOfContent />
+          <TableOfContent />
         </RightSide>
       </main>
       <Footer />
     </>
   )
-}
-
-export async function generateMetadata(
-  { params }: { params: PageParams }
-): Promise<Metadata> {
-  const id = params.id.endsWith('.html') ? params.id.slice(0, -5) : params.id
-  try {
-    const post = await getPost(id)
-
-    return {
-      title: `${post.meta.title}-孙泽辉`,
-      description: post.meta.desc || '',
-    }
-  } catch (e) {
-    return {
-      title: '404',
-      description: 'not found'
-    }
-  }
-}
-
-export async function generateStaticParams() {
-  const metas = await getAllPostsMeta()
-  return metas.map(meta => {
-    return { id: `${meta.id}.html` }
-  })
 }

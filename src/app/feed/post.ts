@@ -1,92 +1,85 @@
-'use server'
+import { cache } from 'react'
 import { getAllPostsMeta } from '@/lib/mdx'
 import { PostMeta } from '@/types/post'
 import { Tag } from '@/types/tag'
 
+export const DEFAULT_PAGE_SIZE = 10
+const MAX_PAGE_SIZE = 50
 
-const getListByTag = async (tag: string) => {
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(Math.max(value, min), max)
+
+/**
+ * 全站文章（可按标签筛选），同一请求内只读取一次。
+ * 参数用基础类型而不是对象，react cache 靠 Object.is 比较参数，传对象会一直 miss。
+ */
+export const getList = cache(async (tag?: string): Promise<PostMeta[]> => {
   const metas = await getAllPostsMeta()
-  return metas
-    .filter(meta => meta.tags)
-    .filter((meta) => meta.tags.includes(tag))
+  return tag ? metas.filter(meta => meta.tags.includes(tag)) : metas
+})
+
+export interface Pagination {
+  /** 当前页（已被夹取到合法区间） */
+  page: number
+  pageCount: number
+  pageSize: number
+  /** 文章总数 */
+  postCount: number
 }
 
-interface GetListParams {
-  tag?: string
+export interface QueryPostsResult {
+  posts: PostMeta[]
+  pagination: Pagination
+}
+
+export const getListWithPagination = async ({
+  page = 1,
+  size = DEFAULT_PAGE_SIZE,
+}: {
   page?: number
   size?: number
-}
-export const getList = async ({ tag }: GetListParams = {}) => {
-  if (tag) {
-    const postList = await getListByTag(tag)
-    return postList
-  }
-
-  return await getAllPostsMeta()
-}
-interface QueryPostsResult {
-  posts: PostMeta[]
-  pagination: {
-    postCount: number
-    pageCount: number
-  }
-}
-export const getListWithPagination = async ({ page, size }: GetListParams = {}) => {
+} = {}): Promise<QueryPostsResult> => {
   const allPosts = await getList()
-  let posts = allPosts
-  if (page && size) {
-    const start = (page - 1) * size
-    const end = start + size
-    posts = posts.slice(start, end)
+  const pageSize = Number.isFinite(size)
+    ? clamp(Math.trunc(size), 1, MAX_PAGE_SIZE)
+    : DEFAULT_PAGE_SIZE
+  const postCount = allPosts.length
+  const pageCount = Math.max(1, Math.ceil(postCount / pageSize))
+  const currentPage = Number.isFinite(page) ? clamp(Math.trunc(page), 1, pageCount) : 1
+
+  const start = (currentPage - 1) * pageSize
+
+  return {
+    posts: allPosts.slice(start, start + pageSize),
+    pagination: { page: currentPage, pageCount, pageSize, postCount },
   }
-  const result: QueryPostsResult = {
-    posts,
-    pagination: {
-      postCount: posts.length,
-      pageCount: 1
-    }
-  }
-  if (page && size) {
-    result.pagination.pageCount = Math.ceil(allPosts.length / size)
-  }
-  return result
 }
 
 export interface Archives {
-  [year: string]: PostMeta[];
-}
-export const getArchives = async () => {
-  const metas = await getAllPostsMeta()
-  const archives = metas
-    .reduce((acc, cur) => {
-      const year = cur.date.getFullYear()
-      if (!acc[year]) {
-        acc[year] = []
-      }
-      acc[year].push(cur)
-      return acc
-    }, {} as Record<string, any>)
-
-  return archives as Archives
+  [year: string]: PostMeta[]
 }
 
-export const getTags = async () => {
+export const getArchives = cache(async (): Promise<Archives> => {
   const metas = await getAllPostsMeta()
-  const tags = metas.map((meta) => meta.tags)
-    .flat()
-    .reduce((acc, cur) => {
-      if (!acc[cur]) {
-        acc[cur] = 0
-      }
-      acc[cur]++
-      return acc
-    }, {} as Record<string, number>)
-  const tagsList = Object.keys(tags).map((tag) => {
-    return {
-      name: tag,
-      count: tags[tag]
+
+  return metas.reduce<Archives>((acc, post) => {
+    const year = String(post.date.getUTCFullYear())
+    ;(acc[year] ??= []).push(post)
+    return acc
+  }, {})
+})
+
+export const getTags = cache(async (): Promise<Tag[]> => {
+  const metas = await getAllPostsMeta()
+  const counter = new Map<string, number>()
+
+  for (const meta of metas) {
+    for (const tag of meta.tags) {
+      counter.set(tag, (counter.get(tag) ?? 0) + 1)
     }
-  })
-  return tagsList as Tag[]
-}
+  }
 
+  return [...counter.entries()]
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+})

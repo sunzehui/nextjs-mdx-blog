@@ -1,10 +1,12 @@
 import { Metadata } from 'next'
 import style from '@/assets/styles/home.module.scss'
 import Link from 'next/link'
+import { SITE_DESCRIPTION } from '@/lib/site'
 
 export const metadata: Metadata = {
-  title: 'home',
-  description: 'home'
+  title: '首页',
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: '/' }
 }
 
 const listItems = [
