@@ -20,6 +20,12 @@ const safeDecode = (value: string) => {
  * `%E6%96%87%E7%AB%A0.../a.png`），所以要先解码再比对目录名前缀，
  * 否则会拼出 `/images/<slug>/<再编码一次的 slug>/a.png`。
  */
+/**
+ * Vercel 的 CDN 会把路径里的 `+` 当成空格，带 `+` 的目录（如 `配置vite+vue3+tailwindcss`）
+ * 会直接 404，所以这里显式编码成 `%2B`。中文保持原样，交给浏览器自己编码。
+ */
+const encodePlus = (path: string) => path.replace(/\+/g, '%2B')
+
 export const resolveAssetSrc = (src?: string, base?: string): string | undefined => {
   if (!src) return src
   if (ABSOLUTE_SRC.test(src)) return src
@@ -28,5 +34,5 @@ export const resolveAssetSrc = (src?: string, base?: string): string | undefined
   const rest =
     base && clean.startsWith(`${base}/`) ? clean.slice(base.length + 1) : clean
 
-  return base ? `/images/${base}/${rest}` : src
+  return base ? encodePlus(`/images/${base}/${rest}`) : src
 }
