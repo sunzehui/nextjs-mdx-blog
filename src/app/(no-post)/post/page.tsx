@@ -1,4 +1,4 @@
-import { getListWithPagination } from "@/app/feed/post"
+import { DEFAULT_PAGE_SIZE, getListWithPagination } from "@/app/feed/post"
 import { Metadata } from "next"
 import { EnterAnimation } from "@/components/common"
 import { Card } from "@/components/layout"
@@ -10,13 +10,20 @@ import { PostMeta } from "@/types/post"
 import { FC } from "react"
 
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
-  const { page } = await searchParams
+  const { page, size } = await searchParams
   const current = toNumber(page) ?? 1
+  const pageSize = toNumber(size)
+
+  // canonical 要把 size 一起带上，否则 /post?page=2&size=20 会被当成 /post?page=2 的重复页；
+  // 默认每页条数不进 URL，保持和列表页的默认地址一致
+  const query = new URLSearchParams()
+  if (current > 1) query.set('page', String(current))
+  if (pageSize && pageSize !== DEFAULT_PAGE_SIZE) query.set('size', String(pageSize))
 
   return {
     title: current > 1 ? `文章（第 ${current} 页）` : '文章',
     description: '按发布时间浏览全部文章',
-    alternates: { canonical: current > 1 ? `/post?page=${current}` : '/post' },
+    alternates: { canonical: query.size > 0 ? `/post?${query}` : '/post' },
   }
 }
 
