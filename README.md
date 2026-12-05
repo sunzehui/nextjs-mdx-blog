@@ -21,8 +21,10 @@ pnpm dev          # http://localhost:3000
 posts/                 文章（Markdown），文件名即 slug
 public/images/<slug>/  与文章同名的资源目录（图片 / gif / mp4）
 src/app/               路由：/、/post、/post/[id]、/archives、/tags、/tags/[tag]、/about、/links
-src/app/search.json    搜索索引（构建期生成，首屏不加载）
+src/app/search.json    站内搜索索引（构建期生成，含正文，首次打开搜索框才拉，gzip 约 220KB）
 src/lib/mdx.ts         内容层：读 frontmatter、编译 MDX、缓存全量 meta
+src/lib/search-index.ts 搜索索引构建：正文压成纯文本（去围栏代码、留行内代码）
+src/lib/search-rank.ts   搜索打分 / 命中片段 / 关键词高亮（纯函数，无依赖）
 src/lib/site.ts        站点地址与名称（SITE_URL 由环境变量决定）
 src/components/        布局 / UI / markdown 元素映射
 src/data/              友链、图片尺寸索引（生成物）、分档宽度配置
@@ -72,6 +74,7 @@ math: true                 # 可选，正文有 LaTeX 时才开，避免 PHP 变
 | 命令 | 作用 |
 | --- | --- |
 | `pnpm dev` / `pnpm build` / `pnpm start` | 开发 / 构建 / 起生产服务 |
+| `pnpm new "标题"` | 新建文章（类 `hexo new post`）并打印文章地址，`-t` 标签 / `-d` 摘要 / `--assets` 建图片目录 / `--open` 打开编辑器，不带标题则进交互模式 |
 | `pnpm check` | 类型检查 + ESLint + 内容体检 |
 | `pnpm typecheck` | `tsc --noEmit` |
 | `pnpm lint` | ESLint（flat config） |

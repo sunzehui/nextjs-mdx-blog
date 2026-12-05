@@ -1,66 +1,40 @@
 'use client'
 import { clsxm } from '@/utils/helper'
+import { highlight, rankSearch, splitTerms, type SearchDoc } from '@/lib/search-rank'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-interface SearchItem {
-  id: string
-  title: string
-  desc: string
-  tags: string[]
-}
-
 /** 索引只在模块作用域缓存一次：关掉再打开搜索框不必重复下载 */
-let indexCache: SearchItem[] | null = null
+let indexCache: SearchDoc[] | null = null
 
-const loadIndex = async (): Promise<SearchItem[]> => {
+const loadIndex = async (): Promise<SearchDoc[]> => {
   if (indexCache) return indexCache
   const response = await fetch('/search.json')
   if (!response.ok) throw new Error(`索引加载失败（${response.status}）`)
-  indexCache = (await response.json()) as SearchItem[]
+  indexCache = (await response.json()) as SearchDoc[]
   return indexCache
 }
 
 const MAX_RESULTS = 12
 
-/**
- * 按「标题 > 标签 > 摘要」打分，多个关键词之间是「都要命中」的关系。
- * 中文不需要分词：直接做子串匹配，输入「响应式」能命中标题里的同一串。
- */
-const runSearch = (items: SearchItem[], query: string): SearchItem[] => {
-  const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
-  if (terms.length === 0) return []
-
-  const scored: { item: SearchItem; score: number }[] = []
-
-  for (const item of items) {
-    const title = item.title.toLowerCase()
-    const desc = item.desc.toLowerCase()
-    const tags = item.tags.join(' ').toLowerCase()
-    let score = 0
-    let matchedAll = true
-
-    for (const term of terms) {
-      let hit = 0
-      if (title.includes(term)) hit += 3
-      if (tags.includes(term)) hit += 2
-      if (desc.includes(term)) hit += 1
-      if (hit === 0) {
-        matchedAll = false
-        break
-      }
-      score += hit
-    }
-
-    if (matchedAll) scored.push({ item, score })
-  }
-
-  return scored
-    .sort((a, b) => b.score - a.score)
-    .slice(0, MAX_RESULTS)
-    .map((entry) => entry.item)
-}
+/** 把命中的关键词包进 <mark>，让读者一眼看到「为什么这篇能搜出来」 */
+const Highlight = ({ text, terms }: { text: string; terms: string[] }) => (
+  <>
+    {highlight(text, terms).map((part, index) =>
+      part.hit ? (
+        <mark
+          key={index}
+          className="rounded-[2px] bg-amber-200/70 text-inherit dark:bg-amber-400/30"
+        >
+          {part.text}
+        </mark>
+      ) : (
+        part.text
+      )
+    )}
+  </>
+)
 
 const SearchIcon = () => (
   <svg
@@ -81,7 +55,7 @@ const Search = () => {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const [items, setItems] = useState<SearchItem[] | null>(null)
+  const [items, setItems] = useState<SearchDoc[] | null>(null)
   const [error, setError] = useState('')
   const [active, setActive] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -148,14 +122,16 @@ const Search = () => {
     }
   }, [open])
 
+  const terms = useMemo(() => splitTerms(query), [query])
+
   const results = useMemo(
-    () => (query.trim() && items ? runSearch(items, query) : []),
+    () => (query.trim() && items ? rankSearch(items, query, MAX_RESULTS) : []),
     [items, query]
   )
 
-  const go = (item: SearchItem) => {
+  const go = (doc: SearchDoc) => {
     close()
-    router.push(`/post/${item.id}`)
+    router.push(`/post/${doc.id}`)
   }
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -179,13 +155,13 @@ const Search = () => {
     }
     if (event.key === 'Enter' && results[active]) {
       event.preventDefault()
-      go(results[active])
+      go(results[active].doc)
     }
   }
 
   const status = (() => {
     if (error) return error
-    if (!query.trim()) return '输入标题、摘要或标签，回车打开第一篇'
+    if (!query.trim()) return '输入标题、正文或标签的关键词，回车打开第一篇'
     if (!items) return '索引加载中…'
     if (results.length === 0) return '没有匹配的文章'
     return `${results.length} 篇结果`
@@ -237,12 +213,14 @@ const Search = () => {
                   setActive(0)
                 }}
                 onKeyDown={onKeyDown}
-                placeholder="搜索标题、摘要或标签…"
+                placeholder="搜索标题、正文或标签…"
                 aria-label="搜索关键词"
                 role="combobox"
                 aria-expanded={results.length > 0}
                 aria-controls="search-results"
-                aria-activedescendant={results[active] ? `search-hit-${results[active].id}` : undefined}
+                aria-activedescendant={
+                  results[active] ? `search-hit-${results[active].doc.id}` : undefined
+                }
                 className="h-12 w-full bg-transparent text-base outline-none placeholder:text-neutral-400 dark:text-neutral-100"
               />
               <kbd className="hidden shrink-0 rounded border border-neutral-300 px-1.5 py-0.5 text-xs text-neutral-500 sm:block dark:border-neutral-700 dark:text-neutral-400">
@@ -254,9 +232,9 @@ const Search = () => {
               {results.length > 0 ? (
                 results.map((item, index) => (
                   <Link
-                    key={item.id}
-                    id={`search-hit-${item.id}`}
-                    href={`/post/${item.id}`}
+                    key={item.doc.id}
+                    id={`search-hit-${item.doc.id}`}
+                    href={`/post/${item.doc.id}`}
                     role="option"
                     aria-selected={index === active}
                     onClick={close}
@@ -269,11 +247,23 @@ const Search = () => {
                     )}
                   >
                     <div className="truncate text-sm font-medium text-neutral-800 dark:text-neutral-100">
-                      {item.title}
+                      <Highlight text={item.doc.title} terms={terms} />
                     </div>
-                    <div className="line-clamp-1 text-xs text-neutral-500 dark:text-neutral-400">
-                      {item.tags.length > 0 ? `#${item.tags.join(' #')}` : item.desc}
-                    </div>
+
+                    {item.excerpt ? (
+                      <div className="line-clamp-1 text-xs text-neutral-500 dark:text-neutral-400">
+                        <span className="mr-1 text-neutral-400 dark:text-neutral-500">
+                          {item.excerptLabel}
+                        </span>
+                        <Highlight text={item.excerpt} terms={terms} />
+                      </div>
+                    ) : (
+                      <div className="line-clamp-1 text-xs text-neutral-500 dark:text-neutral-400">
+                        {item.doc.tags.length > 0
+                          ? `#${item.doc.tags.join(' #')}`
+                          : item.doc.desc}
+                      </div>
+                    )}
                   </Link>
                 ))
               ) : (
