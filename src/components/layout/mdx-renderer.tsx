@@ -3,6 +3,7 @@ import { getMDXComponent, MDXContentProps } from "mdx-bundler/client"
 import '@/assets/styles/md-el.scss'
 import { Button } from '@/components/markdown/Button';
 import { Image, ImageProps } from '@/components/markdown/Image'
+import type { ImageSizes } from '@/components/markdown/Image'
 import { Link } from '@/components/markdown/Link'
 import CodeBlock from "@/components/markdown/CodeBlock";
 import { useMemo } from "react";
@@ -29,12 +30,18 @@ import {
  */
 const componentsCache = new Map<string, MDXContentProps['components']>()
 
-const getComponents = (base: string): MDXContentProps['components'] => {
+const getComponents = (
+  base: string,
+  sizes?: ImageSizes,
+  prioritySrc?: string
+): MDXContentProps['components'] => {
   const cached = componentsCache.get(base)
   if (cached) return cached
 
   const withBase = {
-    Image: (props: ImageProps) => <Image {...props} base={base} />,
+    Image: (props: ImageProps) => (
+      <Image {...props} base={base} sizes={sizes} prioritySrc={prioritySrc} />
+    ),
     Video: (props: VideoProps) => <Video {...props} base={base} />,
     Source: (props: SourceProps) => <Source {...props} base={base} />,
     Iframe: (props: IframeProps) => <Iframe {...props} base={base} />,
@@ -61,9 +68,16 @@ interface MDXLayoutRendererProps {
   mdxSource: string
   /** 文章 slug：图片等相对路径以它为准 */
   base: string
+  /** 本篇文章的图片尺寸表（服务端按 slug 过滤后传入，不进公共包） */
+  sizes?: ImageSizes
+  /** 正文第一张图（服务端算好），命中它的那张跳过懒加载 */
+  prioritySrc?: string
 }
-export const MDXLayoutRenderer = ({ mdxSource, base, ...rest }: MDXLayoutRendererProps) => {
+export const MDXLayoutRenderer = ({ mdxSource, base, sizes, prioritySrc, ...rest }: MDXLayoutRendererProps) => {
   const MDXLayout = useMemo(() => getMDXComponent(mdxSource), [mdxSource])
-  const components = useMemo(() => getComponents(base), [base])
+  const components = useMemo(
+    () => getComponents(base, sizes, prioritySrc),
+    [base, sizes, prioritySrc]
+  )
   return <MDXLayout layout={DEFAULT_LAYOUT} components={components} {...rest} />
 }

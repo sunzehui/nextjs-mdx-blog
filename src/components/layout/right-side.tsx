@@ -49,8 +49,10 @@ const RightSide = async (props: PropsWithChildren) => {
   const tags = await getTags()
   const archives = await getArchives()
 
+  // 小屏时 main 是 flex-col，写死 260px 会让侧栏缩成正文下方的一条窄列；
+  // 通栏排在正文之后，sm 以上才切成固定宽度的右栏并吸顶
   return (
-    <aside aria-label="站点信息" className="flex flex-col gap-5 sticky top-5 h-full w-[260px] shrink-0">
+    <aside aria-label="站点信息" className="flex w-full flex-col gap-5 sm:sticky sm:top-5 sm:h-full sm:w-[260px] sm:shrink-0">
       <ArchiveCard archives={archives} />
       <TagCard tags={tags} />
       {props.children}

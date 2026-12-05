@@ -1,0 +1,25 @@
+/**
+ * 列表 / 卡片的入场动画。
+ * 以前是每个条目挂一个 framer-motion 的 motion.div，几十条列表项就要
+ * 为「位移 + 透明度」这一个效果付出整包运行时；换成 CSS 后整站
+ * 都不再依赖 framer-motion（文章页的目录也改成了 transition）。
+ */
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.enter-animation {
+  // both：delay 期间保持 from 的状态，否则会先闪现再入场
+  animation: enter-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}

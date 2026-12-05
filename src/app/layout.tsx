@@ -1,13 +1,9 @@
 import '@/assets/styles/global.scss'
 import PKG from '../../package.json'
-import { config } from '@fortawesome/fontawesome-svg-core'
-import '@fortawesome/fontawesome-svg-core/styles.css'
 import { PropsWithChildren } from 'react'
 import { Providers } from './providers'
-import { Metadata } from 'next'
+import { Metadata, Viewport } from 'next'
 import { SITE_AUTHOR, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from '@/lib/site'
-
-config.autoAddCss = false
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -52,6 +48,17 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
+}
+
+/**
+ * 移动端浏览器地址栏的配色（浅色 #fff / 暗色 #1b1b1d，与 global.scss 的 body 背景一致）。
+ * 不声明的话，暗色模式下地址栏还是白的，和页面之间会有一条明显分界。
+ */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#1b1b1d' },
+  ],
 }
 
 export default async function RootLayout({

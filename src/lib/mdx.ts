@@ -12,6 +12,7 @@ import rehypeSlug from 'rehype-slug'
 import rehypeAutolinkHeadings from 'rehype-autolink-headings'
 import { cache } from 'react'
 import { PostDetail, PostMeta } from '@/types/post'
+import { resolveAssetSrc } from '@/utils/asset'
 
 const root = process.cwd()
 const postsDirectory = path.join(root, 'posts')
@@ -114,6 +115,28 @@ export const getAllPostsMeta = async (): Promise<PostMeta[]> => {
   return metas.some(meta => meta.hidden) ? metas.filter(meta => !meta.hidden) : metas
 }
 
+/** 正文里第一张图的写法：Markdown 语法，或同步脚本改写的 <Image>/<img> */
+const COVER_PATTERNS = [
+  /!\[[^\]]*\]\(\s*<?([^)\s>]+)/,
+  /<(?:img|Image)\b[^>]*?\bsrc=["']([^"']+)["']/i,
+]
+
+/**
+ * 找正文第一张图，给文章页当 LCP 提示用（跳过懒加载 + 提高优先级）。
+ * 只认站内 /images 下的图：外链图不在尺寸表里，也不该替别人的域名抢带宽。
+ */
+const findCover = (content: string, slug: string): string | undefined => {
+  // 代码块里的 `![](a.png)` 只是示例，不算正文配图
+  const body = content.replace(/```[\s\S]*?```/g, '')
+  for (const pattern of COVER_PATTERNS) {
+    const matched = pattern.exec(body)
+    if (!matched) continue
+    const src = resolveAssetSrc(matched[1], slug)
+    if (src?.startsWith('/images/')) return src
+  }
+  return undefined
+}
+
 export const getPostBySlug = cache(async (slug: string): Promise<PostDetail> => {
   const file = listPostFiles().find(item => slugOf(item) === slug)
   if (!file) throw new Error(`[blog] 找不到文章 ${slug}`)
@@ -139,7 +162,9 @@ export const getPostBySlug = cache(async (slug: string): Promise<PostDetail> => 
       ] as typeof options.remarkPlugins
       options.rehypePlugins = [
         ...(options.rehypePlugins ?? []),
-        rehypeKatex,
+        // strict: false —— 正文里 `\\` 换行、混排中文的写法在老文章里很常见，
+        // 默认的 'warn' 会在构建时刷出上百行 KaTeX 警告，淹没真正的错误
+        [rehypeKatex, { strict: false }],
         [rehypePrismPlus, { ignoreMissing: true }],
         rehypeSlug,
         [
@@ -169,6 +194,7 @@ export const getPostBySlug = cache(async (slug: string): Promise<PostDetail> => 
     // frontmatter 里的额外字段（如 cover）透传，但以规范化后的 meta 为准
     meta: { ...(frontmatter as Partial<PostMeta>), ...meta },
     mdxSource: code,
+    cover: findCover(fileContent, meta.slug),
   } as PostDetail
 })
 

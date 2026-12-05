@@ -2,7 +2,6 @@
 import useProgress from '@/hooks/useProgress';
 import useScrollSpy from '@/hooks/useScrollSpy';
 import { clsxm } from '@/utils/helper';
-import { useReducedMotion, motion } from 'framer-motion';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ProgressBar from './progress-bar';
 
@@ -18,10 +17,13 @@ interface Heading {
  */
 const SCROLL_OFFSET = 72;
 
+/** 逐项淡入的间隔；项数多时封顶，否则长文最后几项要等半秒才出现 */
+const STAGGER_MS = 30;
+const STAGGER_MAX = 10;
+
 const TableOfContent = () => {
   const [headings, setHeadings] = useState<Heading[]>([]);
   const listRef = useRef<HTMLUListElement>(null);
-  const shouldReduceMotion = useReducedMotion();
   const readingProgress = useProgress();
 
   useEffect(() => {
@@ -50,15 +52,6 @@ const TableOfContent = () => {
    */
   const shouldShowTableOfContent = readingProgress > 0.02;
 
-  const variants = {
-    hide: {
-      opacity: shouldReduceMotion ? 1 : 0,
-    },
-    show: (show: boolean) => ({
-      opacity: shouldReduceMotion || show ? 1 : 0,
-    }),
-  };
-
   const handleLinkClick = (event: React.MouseEvent, id: string) => {
     event.preventDefault();
 
@@ -68,18 +61,20 @@ const TableOfContent = () => {
     // 让锚点可分享，同时不触发浏览器的默认跳转
     window.history.replaceState(null, '', `#${id}`);
     window.scrollTo({
+      // smooth 由 CSS 的 scroll-behavior 兜底，这里仍然按「减少动态效果」关闭
       top: element.getBoundingClientRect().top + window.scrollY - SCROLL_OFFSET,
-      behavior: shouldReduceMotion ? 'auto' : 'smooth',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
     });
   };
 
   return (
-    <motion.nav
+    <nav
       aria-label="文章目录"
       className={clsxm(
         'sm:flex hidden box-border py-3 pr-3',
         // hidden 属性会被 sm:flex 的 display 覆盖，改用透明 + 不可交互
-        !shouldShowTableOfContent && 'pointer-events-none'
+        'transition-opacity duration-300 motion-reduce:transition-none',
+        shouldShowTableOfContent ? 'opacity-100' : 'pointer-events-none opacity-0'
       )}
       aria-hidden={!shouldShowTableOfContent}
       inert={!shouldShowTableOfContent}>
@@ -87,13 +82,17 @@ const TableOfContent = () => {
       {headings.length > 0 ? (
         <ul ref={listRef} className='flex flex-col space-y-3 ml-3'>
           {headings.map((item, index) => (
-            <motion.li
-              initial="hide"
-              variants={variants}
-              animate="show"
-              transition={{ type: 'spring' }}
+            <li
               key={item.id}
-              custom={shouldShowTableOfContent}
+              className={clsxm(
+                'transition-opacity duration-300 motion-reduce:transition-none',
+                shouldShowTableOfContent ? 'opacity-100' : 'opacity-0'
+              )}
+              style={{
+                transitionDelay: shouldShowTableOfContent
+                  ? `${Math.min(index, STAGGER_MAX) * STAGGER_MS}ms`
+                  : '0ms',
+              }}
             >
               <a
                 href={`#${item.id}`}
@@ -109,11 +108,11 @@ const TableOfContent = () => {
               >
                 {item.title}
               </a>
-            </motion.li>
+            </li>
           ))}
         </ul>
       ) : null}
-    </motion.nav>
+    </nav>
   );
 };
 

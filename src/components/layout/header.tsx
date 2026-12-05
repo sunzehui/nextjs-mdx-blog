@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ThemeToggle from "./theme-toggle";
+import Search from "./search";
 
 export default function Header() {
   return <>
@@ -13,7 +14,10 @@ export default function Header() {
         <Link href="/links">友链</Link>
         <Link href="/about">关于</Link>
       </nav>
-      <ThemeToggle />
+      <div className="flex items-center gap-3">
+        <Search />
+        <ThemeToggle />
+      </div>
     </div>
   </>
 }

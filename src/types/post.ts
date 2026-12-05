@@ -22,4 +22,6 @@ export interface PostMeta {
 export interface PostDetail {
   mdxSource: string
   meta: PostMeta
+  /** 正文第一张图（已解析成 public 下的绝对地址），文章页用它给首图开 LCP 提示 */
+  cover?: string
 }

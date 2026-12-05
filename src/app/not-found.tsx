@@ -1,5 +1,4 @@
 'use client' // Error components must be Client Components
-import '@/assets/styles/global.scss'
 
 export default function NotFound() {
   return (
