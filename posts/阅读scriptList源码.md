@@ -14,7 +14,7 @@ desc: 每次打开别人项目都是先看一下package.json看看有什么命�
 
 这是效果图
 
-![img](阅读scriptList源码/demo.gif)
+![img](阅读scriptList源码/demo.mp4)
 
 正好，我也不用写了，看一下大佬是怎么写的
 

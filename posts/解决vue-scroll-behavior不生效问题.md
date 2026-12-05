@@ -37,7 +37,7 @@ desc: 之前研究过vue-scroll-behavior源码，操作也都清楚，奈何配�
 
 随后我在生命周期created中打印个字符串'inited'，切换页面后发现它打印了两遍：第一次一遍，再切页面一遍。
 
-![动画](解决vue-scroll-behavior不生效问题/g1.gif)
+![动画](解决vue-scroll-behavior不生效问题/g1.mp4)
 
 说明该页面没有缓存上。
 
@@ -96,4 +96,4 @@ export function setScrollPosition(Vue, position = { x: 0, y: 0 }) {
 
 问题成功解决了！
 
-![动画](解决vue-scroll-behavior不生效问题/动画-1682673109569.gif)
+![动画](解决vue-scroll-behavior不生效问题/动画-1682673109569.mp4)

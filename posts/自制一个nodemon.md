@@ -54,10 +54,10 @@ function debounce(fn, delay) {
 
 未加防抖：
 
-![img](自制一个nodemon/n7jpd-8w29w.gif)
+![img](自制一个nodemon/n7jpd-8w29w.mp4)
 
 加防抖：
 
-![img](自制一个nodemon/3il0g-xxth3.gif)
+![img](自制一个nodemon/3il0g-xxth3.mp4)
 
 优雅！

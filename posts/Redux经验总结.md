@@ -23,7 +23,7 @@ Redux 是 JavaScript 应用的状态容器，提供可预测的状态管理。
 
 **Redux 使用 "单向数据流"**
 
-![ReduxDataFlowDiagram-49fa8c3968371d9ef6f2a1486bd40a26](Redux经验总结/ReduxDataFlowDiagram-49fa8c3968371d9ef6f2a1486bd40a26.gif)
+![ReduxDataFlowDiagram-49fa8c3968371d9ef6f2a1486bd40a26](Redux经验总结/ReduxDataFlowDiagram-49fa8c3968371d9ef6f2a1486bd40a26.mp4)
 
 - UI 根据 state 显示 HTML 文档流
 - 用户触发更新事件，通过 Redux 创建 Action

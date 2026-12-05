@@ -184,7 +184,7 @@ export const baseHandler = {
 
 ## 效果
 
-![img](手写vue3响应式api/k8h24-jxu0q.gif)
+![img](手写vue3响应式api/k8h24-jxu0q.mp4)
 
 实现效果：state中的数据更新时，会调用Effect更新视图
 

@@ -11,7 +11,7 @@ desc: 上次热点可以做成动画之后，还想让它可以移动，有移�
 
 krpano最近刚接触，不太熟悉，那先看一下JavaScript是怎么处理的吧。
 
-![img](在krpano中实现热点拖拽/20211026110637647.gif)
+![img](在krpano中实现热点拖拽/20211026110637647.mp4)
 
 转自——[JavaScript实现鼠标拖拽效果_javascript技巧_脚本之家 (jb51.net)](https://www.jb51.net/article/226366.htm)
 
@@ -86,4 +86,4 @@ action里面的球面坐标atv、ath正是热点的属性，直接拿直接改�
 
 完美的拖动效果！
 
-![动画](在krpano中实现热点拖拽/动画.gif)
+![动画](在krpano中实现热点拖拽/动画.mp4)

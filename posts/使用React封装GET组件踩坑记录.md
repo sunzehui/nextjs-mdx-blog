@@ -142,7 +142,7 @@ module.exports = router;
 
 ## 效果
 
-![img](使用React封装GET组件踩坑记录/k53kl-1ayms.gif)
+![img](使用React封装GET组件踩坑记录/k53kl-1ayms.mp4)
 
 ## 总结
 

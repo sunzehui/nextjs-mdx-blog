@@ -165,7 +165,7 @@ export async function getPoster(
 
 ## 效果
 
-## ![QQ20220909-160343-HD](使用html-to-image前端生成分享海报/QQ20220909-160343-HD.gif)
+## ![QQ20220909-160343-HD](使用html-to-image前端生成分享海报/QQ20220909-160343-HD.mp4)
 
 或许需要加个`loading`😐
 

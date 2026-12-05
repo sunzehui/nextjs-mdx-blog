@@ -85,7 +85,7 @@ button {
 </style>
 ```
 
-![测试效果](使用veeValidate验证表单/测试效果.gif)
+![测试效果](使用veeValidate验证表单/测试效果.mp4)
 
 或者还有一种 compositionAPI 写法
 

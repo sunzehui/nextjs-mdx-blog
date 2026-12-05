@@ -17,7 +17,7 @@ desc: 最近写浮墨笔记要同步光标位置，奈何focus时获取selection
 
 这里我从网上找的demo演示一下：[Angular (forked) - StackBlitz](https://stackblitz.com/edit/angular-ifvkuz?file=src%2Fapp%2Fapp.component.ts)
 
-![QQ20220914-080216-HD](解决focus时获取不到selectionStart/QQ20220914-080216-HD.gif)
+![QQ20220914-080216-HD](解决focus时获取不到selectionStart/QQ20220914-080216-HD.mp4)
 
 代码是正常地focus事件：
 
@@ -63,5 +63,5 @@ onFocus(event) {
 
 [Angular (forked) - StackBlitz](https://stackblitz.com/edit/angular-wrphcs?file=src%2Fapp%2Fapp.component.html)
 
-![QQ20220914-082935-HD](解决focus时获取不到selectionStart/QQ20220914-082935-HD.gif)
+![QQ20220914-082935-HD](解决focus时获取不到selectionStart/QQ20220914-082935-HD.mp4)
 

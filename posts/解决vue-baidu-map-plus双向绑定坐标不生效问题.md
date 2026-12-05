@@ -38,13 +38,13 @@ vue-baidu-map-plus是从vue-baidu-map上fork出来修改的，这个是用的web
 
 文档链接：[Vue Baidu Map (dafrok.github.io)](https://dafrok.github.io/vue-baidu-map/#/zh/map/baidu-map)
 
-![动画](解决vue-baidu-map-plus双向绑定坐标不生效问题/动画-1667258385930.gif)
+![动画](解决vue-baidu-map-plus双向绑定坐标不生效问题/动画-1667258385930.mp4)
 
 再看有bug的vue-baidu-map-plus双向绑定
 
 文档链接：[Vue Baidu Map Plus/GL (ronliruonan.github.io)](https://ronliruonan.github.io/vue-baidu-mapgl/#/zh/map/bmap-gl)
 
-![动画](解决vue-baidu-map-plus双向绑定坐标不生效问题/动画.gif)
+![动画](解决vue-baidu-map-plus双向绑定坐标不生效问题/动画.mp4)
 
 问题很明显，后者的双向绑定并没有实现！也就是拖动地图没有实时修改center属性。
 
@@ -178,7 +178,7 @@ const syncCenterAndZoom = (e) => {
 </baidu-map>
 ```
 
-![动画](解决vue-baidu-map-plus双向绑定坐标不生效问题/动画-1667259341362.gif)
+![动画](解决vue-baidu-map-plus双向绑定坐标不生效问题/动画-1667259341362.mp4)
 
 如图，死循环，重复触发moving事件，最终发现是`e.target.getCenter`导致。
 
@@ -205,7 +205,7 @@ const syncCenterAndZoom = (e) => {
 
 ## 效果
 
-![动画](解决vue-baidu-map-plus双向绑定坐标不生效问题/动画-1667259739964.gif)
+![动画](解决vue-baidu-map-plus双向绑定坐标不生效问题/动画-1667259739964.mp4)
 
 然后我又在想，相较于直接用百度地图的api和用人家封装的这模块，用这个模块的意义在哪里？
 
