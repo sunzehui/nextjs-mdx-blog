@@ -81,7 +81,7 @@ const SayHi = () => {
   const script = `var version = ${JSON.stringify(version)};
 (function () {
   console.log(
-    "%c hui " + version + " %c https://hui.zone ",
+    "%c hui " + version + " %c ${SITE_URL} ",
     "color: #fff; margin: 1em 0; padding: 5px 0; background: #39C5BB;",
     "margin: 1em 0; padding: 5px 0; background: #efefef;"
   );
