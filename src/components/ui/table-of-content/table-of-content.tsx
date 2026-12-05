@@ -21,6 +21,33 @@ const SCROLL_OFFSET = 72;
 const STAGGER_MS = 30;
 const STAGGER_MAX = 10;
 
+/**
+ * 目录比侧栏高时，侧栏自己滚动，高亮项会被挤到可视区外。
+ * 这里只调滚动容器的 scrollTop（不碰 scrollIntoView，那会把整页也一起滚走），
+ * 距离留一点余量，避免高亮项贴着边缘跳动。
+ */
+const revealInScrollParent = (el: HTMLElement) => {
+  const MARGIN = 16;
+  let parent = el.parentElement;
+
+  while (parent) {
+    const style = window.getComputedStyle(parent);
+    const scrollable =
+      /(auto|scroll)/.test(style.overflowY) && parent.scrollHeight - parent.clientHeight > 1;
+
+    if (scrollable) {
+      const box = parent.getBoundingClientRect();
+      const rect = el.getBoundingClientRect();
+      if (rect.top < box.top + MARGIN) {
+        parent.scrollTop += rect.top - box.top - MARGIN;
+      } else if (rect.bottom > box.bottom - MARGIN) {
+        parent.scrollTop += rect.bottom - box.bottom + MARGIN;
+      }
+    }
+    parent = parent.parentElement;
+  }
+};
+
 const TableOfContent = () => {
   const [headings, setHeadings] = useState<Heading[]>([]);
   const listRef = useRef<HTMLUListElement>(null);
@@ -52,6 +79,15 @@ const TableOfContent = () => {
    */
   const shouldShowTableOfContent = readingProgress > 0.02;
 
+  // 高亮项换到下一节时，跟着把它带回侧栏的可视区
+  useEffect(() => {
+    if (currentActiveIndex < 0) return;
+    const item = listRef.current?.children[currentActiveIndex] as HTMLElement | undefined;
+    // 小屏时目录是 display:none，没有布局框，不用处理
+    if (!item || !item.offsetParent) return;
+    revealInScrollParent(item);
+  }, [currentActiveIndex]);
+
   const handleLinkClick = (event: React.MouseEvent, id: string) => {
     event.preventDefault();
 
@@ -71,8 +107,9 @@ const TableOfContent = () => {
     <nav
       aria-label="文章目录"
       className={clsxm(
-        'sm:flex hidden box-border py-3 pr-3',
+        // shrink-0：目录比侧栏高时要让侧栏去滚，而不是把目录压扁；
         // hidden 属性会被 sm:flex 的 display 覆盖，改用透明 + 不可交互
+        'sm:flex hidden box-border shrink-0 py-3 pr-3',
         'transition-opacity duration-300 motion-reduce:transition-none',
         shouldShowTableOfContent ? 'opacity-100' : 'pointer-events-none opacity-0'
       )}

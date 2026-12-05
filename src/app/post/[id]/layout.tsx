@@ -170,7 +170,7 @@ export default async function PagePostDetail({
             </EnterAnimation>
           </Card>
         </div>
-        <RightSide>
+        <RightSide mode="reading">
           <TableOfContent />
         </RightSide>
       </main>
