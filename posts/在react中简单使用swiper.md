@@ -2,7 +2,7 @@
 title: 在react中简单使用swiper
 date: 2021-06-06 00:00:00
 tags:
-  - coding记录
+  - 踩坑记录
   - React
 desc: 大早上的张同学问我轮播图怎么写？我直接掏出swiper，swiper天下第一！
 ---

@@ -1,7 +1,9 @@
 ---
-title: "No releases available for package,pecl 安装扩展提示No releases available for package"
+title: "pecl 安装扩展提示 No releases available for package"
 date: 2021-12-28 00:00:00
 desc: 安装php的扩展：redis 时报错了，说pecl的仓库没找到redis
+tags:
+  - php
 ---
 
 安装php的扩展：redis 时报错了，说pecl的仓库没找到redis

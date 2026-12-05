@@ -2,7 +2,7 @@
 title: 使用adminMongo管理MongoDB
 date: 2021-10-29 00:00:00
 tags:
-  - node
+  - nodejs
 desc: 为了更方便地使用MongoDB，我在网上搜索到了一款 adminMongo，离优雅更进一步！
 ---
 

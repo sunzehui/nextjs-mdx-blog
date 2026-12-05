@@ -2,7 +2,7 @@
 title: 解决macOS不支持node-sass的报错
 date: 2021-10-08 00:00:00
 tags:
-  - coding记录
+  - 踩坑记录
 desc: 懵逼的报错，懵逼的解决，懵逼的浪费了一下午的时间。
 ---
 

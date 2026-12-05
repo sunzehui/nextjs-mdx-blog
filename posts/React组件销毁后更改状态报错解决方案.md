@@ -2,7 +2,7 @@
 title: React组件销毁后更改状态报错解决方案
 date: 2022-01-08 00:00:00
 tags:
-  - react
+  - React
 desc: React 组件在销毁后，继续 setState 会造成很多问题，整理了几个解决方案供大家参考。
 ---
 

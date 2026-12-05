@@ -2,7 +2,7 @@
 title: 使用python实现牛顿迭代法求近似解
 date: 2021-07-20 00:00:00
 tags:
-  - python
+  - Python
 desc: 以前困惑于求各种根式求值，现在学了牛顿迭代法，下次再求根式我就直接手撕根号了。
 math: true
 ---

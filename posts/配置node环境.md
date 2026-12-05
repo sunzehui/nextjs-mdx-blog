@@ -2,7 +2,7 @@
 title: 配置node环境
 date: 2021-06-17 00:00:00
 tags:
-  - node
+  - nodejs
 desc: 配置node环境的命令记不下来，记录到博客里好了。
 ---
 

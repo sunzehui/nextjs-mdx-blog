@@ -3,7 +3,7 @@ title: 封装localStorage
 date: 2021-05-18 00:00:00
 tags:
   - JavaScript
-  - 封装
+  - 手写原生实现
 desc: 为了更好地coding，今天把localStorage封装了一下
 ---
 

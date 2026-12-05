@@ -4,7 +4,6 @@ date: 2021-05-23 00:00:00
 tags:
   - JavaScript
   - nodejs
-  - 小技巧
 desc: nodejs的导入导出模块太蛋疼了，今天试试esm规范的导入导出
 ---
 

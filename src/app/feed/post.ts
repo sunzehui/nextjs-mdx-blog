@@ -69,6 +69,19 @@ export const getArchives = cache(async (): Promise<Archives> => {
   }, {})
 })
 
+/**
+ * 把路由里的标签参数还原成 frontmatter 里真实存在的标签名。
+ *
+ * 预渲染（generateStaticParams）阶段 Next 传给页面的是 percent-encoded 的字符串：
+ * `/tags/算法` 拿到的 params.tag 是 `%E7%AE%97%E6%B3%95`，直接拿去比对 meta.tags
+ * 永远匹配不到，中文标签页因此会在构建期被判成 404 并静态缓存下来。
+ * 运行时拿到的则是解码后的原文，所以两种形态都要认。
+ */
+export const resolveTag = (raw: string, tags: Tag[]): string | null =>
+  tags.find((tag) => tag.name === raw)?.name ??
+  tags.find((tag) => encodeURIComponent(tag.name) === raw)?.name ??
+  null
+
 export const getTags = cache(async (): Promise<Tag[]> => {
   const metas = await getAllPostsMeta()
   const counter = new Map<string, number>()

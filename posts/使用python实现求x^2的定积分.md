@@ -2,7 +2,7 @@
 title: 使用python实现求x^2的定积分
 date: 2021-07-23 00:00:00
 tags:
-  - python
+  - Python
 desc: 没想到求定积分被python用这么形象的代码表达出来了！
 math: true
 ---

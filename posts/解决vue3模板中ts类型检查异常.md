@@ -2,6 +2,9 @@
 title: 解决vue3模板中ts类型检查异常
 date: 2022-03-19 00:00:00
 desc: 在script中类型已经明明白白的推断出来了，到了template中v-for循环数组array，竟然连item类型都推断不出来？？大坑！
+tags:
+  - vue
+  - TypeScript
 ---
 
 在script中类型已经明明白白的推断出来了，到了template中v-for循环数组array，竟然连item类型都推断不出来？？大坑！

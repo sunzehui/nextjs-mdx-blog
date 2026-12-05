@@ -320,4 +320,4 @@ knex('users').select('id').where({
 select `id` from `users` where `first_name` = 'Test' and `last_name` = 'User';
 ```
 
-不知道这个 Bookshelf 存在的意义是什么。![](Bookshelf使用记录/A0B1B71949438E17C2FFC8A47C9F5AA6.jpg)
+不知道这个 Bookshelf 存在的意义是什么。![Bookshelf 拼接出的 SQL 语句](Bookshelf使用记录/A0B1B71949438E17C2FFC8A47C9F5AA6.jpg)

@@ -2,7 +2,7 @@
 title: 使用Koishi+go-cqhttp部署QQ机器人
 date: 2021-10-29 00:00:00
 tags:
-  - node
+  - nodejs
 desc: 自此上次OPQBot 大改之后就再也没搞过QQ机器人了，今天换一个更高级的来折腾折腾。
 ---
 

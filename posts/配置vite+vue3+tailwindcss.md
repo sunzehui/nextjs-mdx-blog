@@ -2,6 +2,9 @@
 title: 配置vite+vue3+tailwindcss
 date: 2021-08-27 00:00:00
 desc: 前两天试了vite，真的快，再配合上tailwindcss，那写起代码来得有多爽！
+tags:
+  - vue
+  - css
 ---
 
 前两天试了vite，真的快，再配合上tailwindcss，那写起代码来得有多爽！

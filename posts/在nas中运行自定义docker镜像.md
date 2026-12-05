@@ -3,7 +3,6 @@ title: 在nas中运行自定义docker镜像
 date: 2022-04-11 7:04:46
 tags:
   - docker
-  - nas
 desc: docker容易上手且不限制环境，是部署项目的好工具！
 ---
 docker容易上手且不限制环境，是部署项目的好工具！

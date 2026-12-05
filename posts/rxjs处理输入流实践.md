@@ -2,7 +2,7 @@
 title: rxjs处理输入流实践
 date: 2022-03-22 00:00:00
 tags:
-  - rxjs
+  - JavaScript
 desc: RxJS 是一个库，用于使用可观察序列编写异步和基于事件的程序‎，RxJS 极大地减少处理事件控制逻辑，让代码更简洁。
 ---
 

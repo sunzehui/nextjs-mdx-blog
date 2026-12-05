@@ -2,7 +2,7 @@
 title: 使用vscode调试前端工程化项目
 date: 2022-01-07 00:00:00
 tags:
-  - 小技巧
+  - vscode
 desc: Debugger 是分析代码的好帮手，赶快配置起来吧！
 ---
 

@@ -2,8 +2,8 @@
 title: 记录Asp.net点击事件失效
 date: 2021-06-23 00:00:00
 tags:
-  - coding记录
-  - Asp.net
+  - 踩坑记录
+  - ASP.NET
 desc: 做大作业的时候遇到的bug，点击登录没反应，最终解决了
 ---
 
