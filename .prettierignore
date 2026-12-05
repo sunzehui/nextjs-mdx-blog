@@ -1,0 +1,11 @@
+# 正文是历史内容，不参与格式化（改了会让同步脚本的 diff 一片红）
+/posts/
+/public/
+/.next/
+/out/
+node_modules
+pnpm-lock.yaml
+*.md
+# 由 scripts/katex-fonts.mjs 生成，格式化只会制造无意义的 diff
+/src/assets/styles/katex.css
+/src/data/image-sizes.json
