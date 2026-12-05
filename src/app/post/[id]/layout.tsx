@@ -59,7 +59,6 @@ interface PostNavProps {
   newer: PostMeta | null
   older: PostMeta | null
 }
-
 const PostNav: FC<PostNavProps> = ({ newer, older }) => {
   if (!newer && !older) return null
 
@@ -77,6 +76,54 @@ const PostNav: FC<PostNavProps> = ({ newer, older }) => {
           {older.title}
         </Link>
       ) : null}
+    </nav>
+  )
+}
+
+const RELATED_COUNT = 3
+
+/**
+ * 相关文章：先按「共同标签数」排，同样多再按时间新旧。
+ * 共同标签不足 3 篇时用最近的文章补齐——小节文章下面空着比给几篇不相关更差。
+ */
+const pickRelated = (metas: PostMeta[], current: PostMeta, count: number) => {
+  const scored = metas
+    .filter((meta) => meta.id !== current.id)
+    .map((meta) => ({
+      meta,
+      shared: meta.tags.filter((tag) => current.tags.includes(tag)).length,
+    }))
+    .sort((a, b) => b.shared - a.shared || b.meta.timestamp - a.meta.timestamp)
+
+  const related = scored.filter((item) => item.shared > 0).slice(0, count).map((item) => item.meta)
+  if (related.length < count) {
+    for (const item of scored) {
+      if (related.length >= count) break
+      if (related.includes(item.meta)) continue
+      related.push(item.meta)
+    }
+  }
+  return related
+}
+
+const RelatedPosts = ({ posts }: { posts: PostMeta[] }) => {
+  if (posts.length === 0) return null
+
+  return (
+    <nav
+      aria-label="相关文章"
+      className="mt-8 pt-4 border-t border-slate-200/60 dark:border-slate-700/60"
+    >
+      <h2 className="text-sm font-semibold text-neutral-600 dark:text-neutral-300">相关文章</h2>
+      <ul className="mt-2 flex flex-col gap-1.5 text-sm">
+        {posts.map((item) => (
+          <li key={item.id}>
+            <Link href={`/post/${item.id}`} className="hover-underline break-all">
+              {item.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </nav>
   )
 }
@@ -106,6 +153,7 @@ export default async function PagePostDetail({
   const currentIndex = metas.findIndex(meta => meta.id === post.id)
   const newer = currentIndex > 0 ? metas[currentIndex - 1] : null
   const older = currentIndex >= 0 && currentIndex < metas.length - 1 ? metas[currentIndex + 1] : null
+  const related = pickRelated(metas, post, RELATED_COUNT)
 
   return (
     <>
@@ -118,6 +166,7 @@ export default async function PagePostDetail({
               {children}
               <PostFooter post={post} />
               <PostNav newer={newer} older={older} />
+              <RelatedPosts posts={related} />
             </EnterAnimation>
           </Card>
         </div>
